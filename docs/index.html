@@ -6,7 +6,7 @@
 <!-- What this page may run and reach (dev/README.md, "What the page may load"). The one script is
      named by its hash, which build.js works out: nothing else runs, not even a handler written
      into the page by a fault. Requests go to the hosts listed here and to no other. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-98nBi03pxbtd9pgd28r6/MpykNeLsIVYobnsndJVIcA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://*.scryfall.io https://api.scryfall.com; connect-src https://api.scryfall.com https://data.scryfall.io https://json.edhrec.com https://adenroedhaaret.github.io; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5adxwPOX9OCidlY6Wc2QbcWVaA+sF4qAKGXalq6sUmI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://*.scryfall.io https://api.scryfall.com; connect-src https://api.scryfall.com https://data.scryfall.io https://json.edhrec.com https://adenroedhaaret.github.io; base-uri 'none'; form-action 'none'">
 <title>MTG Collection</title>
 <style>
 :root{
@@ -55,10 +55,17 @@ button.on{background:var(--accent);color:#1a1a12;border-color:var(--accent);font
 .stat .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
 #pips{display:inline-flex;gap:5px}
+/* a colour button is its mana symbol (mana.js): full colour when on, grey and faint when off */
 .pip{width:30px;height:30px;padding:0;border-radius:50%;font-weight:700;font-size:13px;
-  background:#26261f;color:#55534c;border:1px solid var(--line);line-height:1}
-.pip.on{background:var(--p);color:var(--pi);border-color:transparent}
-.pip:hover{border-color:var(--ink3)}
+  background:transparent;color:var(--ink3);border:0;line-height:1}
+.pip svg.ms{display:block;width:100%;height:100%;margin:0;vertical-align:top;pointer-events:none;transition:filter .12s,opacity .12s,transform .12s}
+.pip:not(.on) svg{filter:grayscale(1);opacity:.32}
+.pip:hover svg{transform:scale(1.08)}
+.pip:not(.on):hover svg{opacity:.6}
+.pip.pipsm{width:24px;height:24px}
+/* mana symbols in a line of text: a cost, rules text, a colour identity */
+svg.ms{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.16em;margin:0 .04em}
+.msci{white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .tsec{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;
   letter-spacing:.9px;text-transform:uppercase;color:var(--ink2);
@@ -480,12 +487,12 @@ or a text list with one card a line. The app works out the format by itself.">Dr
     <div class="tools" id="tools3" hidden>
       <span class="sub" style="margin-right:2px">Colour identity</span>
       <span id="pips">
-        <button class="pip on" data-c="W" style="--p:#f8f2d8;--pi:#6b6142">W</button>
-        <button class="pip on" data-c="U" style="--p:#c3dbef;--pi:#1c4a6e">U</button>
-        <button class="pip on" data-c="B" style="--p:#c8c2bf;--pi:#3a3330">B</button>
-        <button class="pip on" data-c="R" style="--p:#f1c7b4;--pi:#8c3a22">R</button>
-        <button class="pip on" data-c="G" style="--p:#c2d6c0;--pi:#2c5c34">G</button>
-        <button class="pip on" data-c="C" style="--p:#d6d2cc;--pi:#4a4640">C</button>
+        <button class="pip on" data-c="W">W</button>
+        <button class="pip on" data-c="U">U</button>
+        <button class="pip on" data-c="B">B</button>
+        <button class="pip on" data-c="R">R</button>
+        <button class="pip on" data-c="G">G</button>
+        <button class="pip on" data-c="C">C</button>
       </span>
       <button id="pipall" title="Turn every colour back on">All</button>
       <select id="cimode" title="How the selected colours are matched">
@@ -564,12 +571,12 @@ or a text list with one card a line. The app works out the format by itself.">Dr
         <div class="sechead">Colours</div>
         <div id="stpipbox" style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
           <span id="stpips" style="display:inline-flex;gap:5px">
-            <button class="pip on" data-c="W" style="--p:#f8f2d8;--pi:#6b6142">W</button>
-            <button class="pip on" data-c="U" style="--p:#c3dbef;--pi:#1c4a6e">U</button>
-            <button class="pip on" data-c="B" style="--p:#c8c2bf;--pi:#3a3330">B</button>
-            <button class="pip on" data-c="R" style="--p:#f1c7b4;--pi:#8c3a22">R</button>
-            <button class="pip on" data-c="G" style="--p:#c2d6c0;--pi:#2c5c34">G</button>
-            <button class="pip on" data-c="C" style="--p:#d6d2cc;--pi:#4a4640">C</button>
+            <button class="pip on" data-c="W">W</button>
+            <button class="pip on" data-c="U">U</button>
+            <button class="pip on" data-c="B">B</button>
+            <button class="pip on" data-c="R">R</button>
+            <button class="pip on" data-c="G">G</button>
+            <button class="pip on" data-c="C">C</button>
           </span>
           <button id="stpipall" title="Every colour back on"
             style="padding:4px 9px;font-size:12px">All</button>
@@ -2404,8 +2411,14 @@ async function priceRound(){
     const k = normName(frontOf(c.name));
     const p = c.prices || {};
     const eur = parseFloat(p.eur);
+    // the picture and colours ride along for the Store view (store.js), from the same answer
+    const face = (c.card_faces || [])[0] || {}, iu = c.image_uris || face.image_uris || {};
+    const cols = c.colors || face.colors || null;
     ROUNDPRICE.set(k, {eur: isNaN(eur) ? null : eur,
-      cm: cmLink((c.purchase_uris || {}).cardmarket)});
+      cm: cmLink((c.purchase_uris || {}).cardmarket),
+      img: okUrl(iu.small), big: okUrl(iu.normal),
+      colors: Array.isArray(cols) ? cols.filter(x => /^[WUBRG]$/.test(x)) : null,
+      land: /\bLand\b/.test(c.type_line || "") && !/\bCreature\b/.test(c.type_line || "")});
   }
   // anything Scryfall didn't return gets a null so it isn't asked for again
   for (const r of rows) if (!ROUNDPRICE.has(r.k)) ROUNDPRICE.set(r.k, {eur: null, cm: null});
@@ -2531,6 +2544,8 @@ function roundShopHtml(){
     + '<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">'
     + '<button id="rdqty" class="' + (roundQty ? "on" : "") + '">With quantity</button>'
     + '<button id="rdplain" class="' + (roundQty ? "" : "on") + '">Names only</button>'
+    + '<button id="rdstore" title="Card pictures to tick off in a shop, with every printing\'s price">'
+    + 'Store view</button>'
     + '<button id="rdcopy">Copy</button><button id="rddl">Download .txt</button>'
     + '<span style="flex:1"></span>'
     + (gotAny ? '<button id="rdgotnone">Clear arrivals</button>' : "")
@@ -5594,8 +5609,8 @@ function renderPips(){
   box.querySelectorAll("button.pip").forEach(b =>
     b.classList.toggle("on", stPicked.has(b.dataset.c)));
   const note = document.getElementById("stpipnote");
-  if (note) note.textContent = [
-    stColorFiltered() ? `${[...stPicked].join("")} only` : "",
+  if (note) note.innerHTML = [
+    stColorFiltered() ? `${STCOLORS.filter(c => stPicked.has(c)).map(c => manaSym(c)).join("")} only` : "",
     stCmdOnly ? "commanders only" : ""
   ].filter(Boolean).join(" · ");
   const sn = document.getElementById("stsortnote");
@@ -8189,7 +8204,7 @@ function edhRow(r, isBrew){
       <b style="font-weight:500">${esc(r.name)}</b>${isBrew
         ? ' <span class="brew">brewing</span>' : ""}${heldCount(r.name)
         ? "" : ' <span style="color:var(--ink3)" title="not in your collection">◇</span>'}
-      <div style="color:var(--ink3);font-size:12px">${esc(r.ci || "C")}${
+      <div style="color:var(--ink3);font-size:12px">${manaCi(r.ci)}${
         r.decks ? " · " + r.decks.toLocaleString() + " bracket-" + edhBracketNum() + " decks" : ""}</div></td>
     <td style="padding:7px 10px;width:170px">${edhBar(r.pctFree, r.pctOwn)}
       <div style="color:var(--ink3);font-size:11.5px;margin-top:2px;white-space:nowrap">
@@ -8203,9 +8218,9 @@ function edhRow(r, isBrew){
 
 function edhPanelHtml(){
   const ready = EDH && EDH.cmd && Object.keys(EDH.cmd).length;
-  const pip = c => `<button data-edhpip="${c}" class="${edhPicked.has(c) ? "on" : ""}"
-    style="width:24px;padding:2px 0;font-size:12px;${edhPicked.has(c)
-      ? "color:#1a1a1a;font-weight:600" : ""}">${c}</button>`;
+  // the colour buttons are mana symbols (mana.js); none picked means every colour, so all show full
+  const pip = c => `<button data-edhpip="${c}" class="pip pipsm${edhPicked.has(c) || !edhPicked.size ? " on" : ""}"
+    title="${MANA_NAME[c]}" aria-label="${MANA_NAME[c]}" aria-pressed="${edhPicked.has(c)}">${manaSym(c)}</button>`;
   const opt = (v, t) => `<option value="${v}"${edhSort === v ? " selected" : ""}>${t}</option>`;
   const chk = (id, on, label) => `<label style="display:block;cursor:pointer;margin:3px 0">
     <input type="checkbox" data-edhchk="${id}" ${on ? "checked" : ""}
@@ -8295,10 +8310,10 @@ function edhCardHtml(e){
     <div style="padding:8px 10px">
       <div style="display:flex;justify-content:space-between;gap:10px">
         <b style="font-weight:500">${esc(f.n)}</b>
-        <span style="color:var(--ink3);white-space:nowrap">${esc(f.m)}</span></div>
+        <span style="color:var(--ink3);white-space:nowrap">${manaCost(f.m)}</span></div>
       <div style="color:var(--ink2);font-size:12.5px;margin-top:1px">${esc(f.t)}</div>
       ${f.o ? `<div style="white-space:pre-wrap;margin-top:6px;font-size:12.5px;
-        line-height:1.5">${esc(f.o)}</div>` : ""}
+        line-height:1.5">${manaCost(f.o)}</div>` : ""}
       ${f.pt ? `<div style="text-align:right;margin-top:6px;color:var(--ink2)">${esc(f.pt)}</div>` : ""}
     </div>`;
   return `<div style="border:1px solid var(--line);border-radius:7px;
@@ -13074,8 +13089,7 @@ button.on,button.on:hover{background:linear-gradient(180deg,#00ffb22e,#00ffb214)
   box-shadow:none;transform:none;letter-spacing:0}
 .x,.x:hover,.azrail button{background:transparent;border-color:transparent}
 .azrail button:hover{background:var(--accent)}
-.pip,.pip:hover{background:#fcfcfe0f;font-weight:700}
-.pip.on,.pip.on:hover{background:var(--p);color:var(--pi);border-color:transparent}
+.pip,.pip:hover,.pip.on,.pip.on:hover{background:transparent;border-color:transparent;box-shadow:none;font-weight:700}
 
 aside > div{border-color:#fcfcfe10!important}
 
@@ -13085,7 +13099,7 @@ aside > div{border-color:#fcfcfe10!important}
 .bar{background:#fcfcfe1a}
 .stlist li{border-bottom-color:#fcfcfe12}
 table.pr td{border-top-color:#fcfcfe14}
-.pip{background:#fcfcfe0f;color:#fcfcfe66}
+.pip{background:transparent;color:#fcfcfe66}
 .azrail button.off,.azrail button.off:hover{color:#fcfcfe38}
 .cmdmark{color:#fcfcfe45}
 .stats{border-bottom-color:var(--line)}
@@ -13890,7 +13904,7 @@ function dkStatsHtml(d, i){
   const pipN = Object.values(S.pips).reduce((a, b) => a + b, 0), landC = "WUBRG".split("").reduce((a, c) => a + (S.lands[c] || 0), 0);
   const share = (n, of) => of ? Math.round(n / of * 100) + "%" : "–";
   const cols = "WUBRG".split("").filter(c => S.pips[c] || S.lands[c]).map(c => `<tr data-dkscol="${c}">
-      <td><span class="dksdot" style="background:${DKS_COL[c]}"></span>${DKS_NAME[c]}</td>
+      <td>${manaSym(c, "dksdot")}${DKS_NAME[c]}</td>
       <td class="n">${S.pips[c] || 0}</td><td class="n sub">${share(S.pips[c] || 0, pipN)}</td>
       <td class="n">${S.lands[c] || 0}</td><td class="n sub">${share(S.lands[c] || 0, landC)}</td></tr>`).join("");
   return `<div id="dkstats">
@@ -13938,7 +13952,7 @@ function dksBoot(){
 .dksrow{display:grid;grid-template-columns:96px 1fr 28px;gap:8px;align-items:center;font-size:13px;padding:2px 0}
 .dksrow b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .dkstrack{height:6px;border-radius:3px;background:#fcfcfe14;overflow:hidden} .dkstrack i{display:block;height:100%;background:#fcfcfe8f;border-radius:3px}
-.dksdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+svg.ms.dksdot{width:16px;height:16px;margin:0 7px 0 0;vertical-align:-3px}
 #dkstats table.pr th.n{text-align:right;padding-right:0}`;
   document.head.appendChild(css);
   document.getElementById("deckmain").addEventListener("click", e => {
@@ -16232,7 +16246,7 @@ function renderIdeas(){
   if (!T) st.deck = null;
   nav.innerHTML = `<div class="lorehead"><b>Find cards for an idea</b><div class="sub">Pick what the deck should do. Several themes narrow the search.</div></div>
     <div class="ideagroup"><div class="sub idealabel">Colours the deck may use</div>
-      ${Object.keys(IDEA_CI).map(c => `<button class="ideachip ideaci${st.ci.includes(c) ? " on" : ""}" data-ideaci="${c}" title="${IDEA_CINAME[c]}">${c}</button>`).join("")}
+      ${Object.keys(IDEA_CI).map(c => `<button class="pip ideaci${st.ci.includes(c) || !st.ci.length ? " on" : ""}" data-ideaci="${c}" title="${IDEA_CINAME[c]}" aria-label="${IDEA_CINAME[c]}" aria-pressed="${st.ci.includes(c)}">${manaSym(c)}</button>`).join("")}
       <div class="sub" style="margin-top:4px">${st.ci.length ? "Cards of other colours are left out." : "None picked: every colour is shown."}</div></div>
     <div class="ideagroup" id="ideadeckbox"><div class="sub idealabel">Add found cards to</div>
       <select data-ideadeck><option value="">No deck: only look</option>${DECKS.map((d, i) => d.preview ? "" : `<option value="${i}"${T && T.i === i ? " selected" : ""}>${esc(d.name)}${d.brewing ? " (brewing)" : ""}</option>`).join("")}</select>
@@ -16360,7 +16374,7 @@ function ideaBoot(){
 .idealabel{font-size:12px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px}
 .ideachip{padding:4px 10px;margin:0 4px 6px 0;border-radius:999px;font-size:12.5px}
 .ideachip.on,.ideachip.on:hover{background:linear-gradient(180deg,#00ffb22e,#00ffb214);color:#8dffdc;box-shadow:inset 0 0 0 1px #00ffb270}
-.ideaci{min-width:34px;font-weight:700}
+.ideaci{margin:0 5px 6px 0}
 .ideagroup input[type=search]{width:170px;margin:0 6px 6px 0}
 #ideapage{padding:6px 4px 60px}
 .ideagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -17124,6 +17138,13 @@ const TOURS = {
     {tab: "decks", sel: "[data-roundopen]", title: "Upgrade round",
      gone: `This entry appears in the list on the left when at least one deck has a plan.`,
      html: `For several planned decks at once: one shopping list, a build plan, and the order in which to do the upgrades.`},
+    {tab: "decks", sel: ["#rdstore", "#phstore"], title: "Store view",
+     gone: `This button appears on the round's Shopping list (and on a phone, at the top) when the round has cards to buy.`,
+     html: `For a card shop: the cards to buy as pictures, by colour, deck or price. Tap a card when you have found it.
+       The &#9432; on a card shows every printing with its price, so you can judge the shop's price.`},
+    {tab: "decks", sel: "[data-wantsopen]", title: "Wants list",
+     html: `Cards you want outside any deck, such as a set you are completing: one exact printing or any printing.
+       <b>Add missing to wants</b> on a set's page adds the set's missing cards. The Store view shows them too.`},
     {tab: "decks", sel: "[data-tokmgr]", title: "Tokens",
      html: `A list of the tokens you own. Each deck page lists the tokens that deck makes, and you choose which of yours it uses.`},
     {tab: "decks", sel: "[data-edhopen]", title: "Easy builds",
@@ -17514,7 +17535,7 @@ const PHONE_Q = "(pointer: coarse) and (max-width: 820px), (pointer: coarse) and
 let phoneMq = null;
 const isPhone = () => !!(phoneMq && phoneMq.matches);
 // what folds a side panel away: picking a set, a deck, a binder, a chapter or a theme
-const PHONE_PICK = "#setlist .setrow, #decknav [data-open], #decknav [data-edhopen], #decknav [data-roundopen], #decknav [data-tokmgr], #dknew,"
+const PHONE_PICK = "#setlist .setrow, #decknav [data-open], #decknav [data-edhopen], #decknav [data-roundopen], #decknav [data-tokmgr], #decknav [data-wantsopen], #dknew,"
   + " #stnav [data-home], #stnav [data-staples], #lorenav [data-lorego], #lorenav [data-lorenext], #ideanav [data-ideatheme]";
 const PHONE_SIDE = {cardwrap: "Sets and card search", storepane: "Search, filters and binders", deckpane: "Your decks",
   lorepane: "Chapters", ideapane: "Themes"};
@@ -17614,6 +17635,917 @@ function phoneBoot(){
   if (phoneMq.addEventListener) phoneMq.addEventListener("change", phoneSet); else if (phoneMq.addListener) phoneMq.addListener(phoneSet);
 }
 
+/* ==== js/modules/mana-glyphs.js ==== */
+/* The shapes of the mana symbols (made by dev/build-mana.js from Andrew Gioia's Mana font,
+   npm mana-font, font SIL OFL 1.1; the symbols are Wizards of the Coast's).
+   name -> [width, height, path]. Do not edit by hand: run build-mana.js. */
+const MANA_GLYPHS = {"0":[32,32,"M 5.2 16.97c0 -3.92 0.82 -7.53 2.48 -10.83 2.05 -4.09 4.85 -6.14 8.4 -6.14 3.52 0 6.27 1.74 8.24 5.23 1.65 2.87 2.48 6.21 2.48 10.02 0 3.95 -0.83 7.53 -2.48 10.72 -2.01 4.02 -4.81 6.03 -8.4 6.03 -3.41 0 -6.12 -1.72 -8.13 -5.17 -1.72 -2.94 -2.58 -6.23 -2.58 -9.86zM 9.72 15.19c0 5.17 0.77 9.19 2.32 12.07 1.08 2.01 2.46 3.02 4.15 3.02 4.06 0 6.09 -4.2 6.09 -12.61 0 -3.7 -0.32 -6.82 -0.97 -9.37 -1.11 -4.2 -3 -6.3 -5.66 -6.3 -3.95 0 -5.93 4.06 -5.93 12.18v 1.02z"],"1":[32,32,"M 18.27 0v 25.64c0 3.07 1.29 4.6 3.88 4.6h 0.67v 1.75h -13.64v -1.75h 0.86c 2.5 0 3.75 -1.53 3.75 -4.6v -16.82c0 -3.1 -1.08 -4.66 -3.23 -4.66h -1.37v -1.7h 0.49c 2.66 0 5.08 -0.82 7.23 -2.47l 1.37 0z"],"2":[32,32,"M 26.95 24.04l -2.36 7.96h -19.6v -1.7c 0.95 -1.06 3.04 -3.2 6.26 -6.42 1.94 -1.94 3.86 -3.99 5.76 -6.15 0.95 -1.06 1.68 -1.98 2.19 -2.75 1.13 -1.65 1.7 -3.33 1.7 -5.05 0 -1.68 -0.52 -3.17 -1.56 -4.45 -1.04 -1.28 -2.39 -1.92 -4.04 -1.92 -3.55 0 -6.33 2.4 -8.34 7.19l -1.76 -0.66c 2.38 -6.73 6.13 -10.1 11.25 -10.1 2.52 0 4.67 0.86 6.45 2.58s 2.66 3.84 2.66 6.37c0 3.22 -1.85 6.37 -5.54 9.44l -3.84 3.18c -2.45 2.05 -4.49 3.97 -6.09 5.76 -0.11 0.11 -0.33 0.37 -0.66 0.77h 10.21c 1.57 0 2.76 -0.31 3.57 -0.93 0.69 -0.55 1.37 -1.59 2.03 -3.13h 1.7z"],"3":[32,32,"M 11.82 17.02l -0.81 -1.51 0.54 -0.32c 2.07 -1.26 3.96 -2.53 5.68 -3.83s 2.57 -2.77 2.57 -4.42c0 -1.11 -0.41 -2.04 -1.23 -2.8 -0.82 -0.76 -1.79 -1.13 -2.9 -1.13 -2.58 0 -5.29 1.6 -8.16 4.8l -1.34 -1.02c 2.98 -4.53 6.63 -6.79 10.94 -6.79 1.9 0 3.52 0.47 4.85 1.4 1.51 1.04 2.26 2.46 2.26 4.26 0 1.29 -0.54 2.55 -1.62 3.77 -0.61 0.72 -1.69 1.65 -3.23 2.8l -0.65 0.48c 0.29 -0.04 0.63 -0.05 1.02 -0.05 1.98 0 3.6 0.76 4.88 2.26s 1.91 3.27 1.91 5.28c0 3.41 -1.44 6.27 -4.31 8.57 -2.66 2.15 -5.73 3.23 -9.21 3.23 -3.2 0 -5.71 -0.7 -7.54 -2.1l 0.97 -1.35c 2.15 1.04 4.11 1.56 5.87 1.56 2.55 0 4.82 -0.84 6.81 -2.53 2 -1.69 2.99 -3.79 2.99 -6.3 0 -1.65 -0.5 -3.06 -1.51 -4.23 -1.01 -1.17 -2.32 -1.75 -3.93 -1.75 -1.47 0 -3.09 0.57 -4.85 1.72z"],"4":[32,32,"M 22.4 22.94v 2.69c0 3.07 1.08 4.61 3.24 4.61h 0.93v 1.76h -13.06v -1.76h 1.04c 2.12 0 3.18 -1.52 3.18 -4.56v -2.74h -13.12v -2.74l 13.83 -20.2h 3.95v 20.64h 0.33c 1.35 0 2.34 -1.04 2.96 -3.13h 1.65l -0.77 5.43 -4.17-0zM 17.73 20.64v -16.58l -11.16 16.58h 11.16z"],"5":[32,32,"M 9.98 0.54h 11.58c 1.5 0 2.4 -0.18 2.68 -0.54h 1.66l -0.97 4.37h -14.13l -1.36 6.32c 2.05 -0.83 3.87 -1.24 5.45 -1.24 3.09 0 5.7 1.03 7.82 3.1 2.12 2.07 3.18 4.65 3.18 7.74 0 3.6 -1.39 6.5 -4.16 8.69 -2.55 2.02 -5.67 3.02 -9.34 3.02 -2.16 0 -4.26 -0.32 -6.31 -0.97l 0.65 -1.62c 1.73 0.47 3.26 0.7 4.59 0.7 2.66 0 4.99 -0.87 6.99 -2.62 2 -1.74 3 -3.93 3 -6.56 0 -2.27 -0.74 -4.13 -2.21 -5.58 -1.48 -1.46 -3.35 -2.19 -5.61 -2.19 -2.08 0 -4.03 0.72 -5.83 2.16l -1.08 -0.21 3.4 -14.57z"],"6":[32,32,"M 10.63 13.87c 2.37 -2.23 4.76 -3.35 7.17 -3.35 2.63 0 4.73 1.04 6.32 3.13 1.47 1.91 2.21 4.21 2.21 6.91 0 2.95 -0.86 5.54 -2.59 7.77 -1.91 2.44 -4.28 3.67 -7.12 3.67 -3.42 0 -6.15 -1.48 -8.2 -4.42 -1.84 -2.59 -2.75 -5.67 -2.75 -9.23 0 -3.78 1.04 -7.26 3.13 -10.44 2.08 -3.18 4.87 -5.44 8.36 -6.77 1.98 -0.76 4.07 -1.14 6.26 -1.14v 1.67c -4.68 0.25 -8.16 2.12 -10.47 5.61 -1.18 1.8 -1.96 3.99 -2.32 6.58zM 10.31 17.11c -0.03 0.65 -0.05 1.29 -0.05 1.94 0 2.48 0.43 4.78 1.29 6.91 1.11 2.77 2.75 4.15 4.91 4.15 1.87 0 3.27 -0.95 4.21 -2.86 0.72 -1.47 1.08 -3.25 1.08 -5.34 0 -2.23 -0.34 -4.14 -1.02 -5.72 -0.94 -2.16 -2.37 -3.24 -4.32 -3.24 -2.37-0 -4.41 1.39 -6.1 4.15z"],"7":[32,32,"M 17.43 32h -4.66v -0.49c0 -2.96 0.93 -6.66 2.79 -11.12 2.81 -6.72 5.41 -11.87 7.78 -15.45l 0.33 -0.49h -10.9c -1.57 0 -2.77 0.33 -3.59 0.98 -0.82 0.66 -1.43 1.75 -1.83 3.29h -1.81l 1.97 -8.71h 1.15c 0.69 0.37 1.9 0.55 3.62 0.55h 14.24v 2.47c -0.51 0.73 -1.17 1.9 -1.97 3.51 -1.53 2.99 -2.94 6.48 -4.22 10.46 -1.9 5.88 -2.87 10.88 -2.9 15.01z"],"8":[32,32,"M 12.29 15.79l -0.71 -0.48c -2.09 -1.4 -3.47 -2.53 -4.13 -3.4 -0.84 -1.08 -1.26 -2.33 -1.26 -3.77 0 -2.44 1.04 -4.43 3.13 -5.98 1.94 -1.44 4.2 -2.15 6.76 -2.15 2.42 0 4.56 0.63 6.43 1.89 2.12 1.4 3.19 3.25 3.19 5.55 0 2.8 -2 5.06 -5.99 6.79 4.54 2.15 6.82 5.15 6.82 9 0 2.77 -1.08 4.96 -3.24 6.57 -1.94 1.47 -4.38 2.21 -7.31 2.21 -2.75 0 -5.11 -0.68 -7.09 -2.05 -2.27 -1.54 -3.41 -3.59 -3.41 -6.14s 1.21 -4.65 3.63 -6.3c 0.66 -0.43 1.72 -1 3.19 -1.72zM 14.15 16.55c -3.3 1.47 -4.94 3.79 -4.94 6.94 0 2.04 0.67 3.69 2.01 4.93 1.34 1.24 3.05 1.86 5.14 1.86 1.87 0 3.45 -0.49 4.75 -1.48s 1.95 -2.36 1.95 -4.11c0 -2.65 -1.78 -4.8 -5.35 -6.45l -3.56 -1.69zM 17.84 13.36c 2.89 -1.26 4.34 -3.14 4.34 -5.66 0 -1.73 -0.61 -3.11 -1.84 -4.15 -1.23 -1.04 -2.74 -1.56 -4.54 -1.56 -1.5 0 -2.8 0.4 -3.9 1.19 -1.21 0.86 -1.81 2.01 -1.81 3.45 0 1.76 0.84 3.18 2.53 4.26 0.33 0.21 1.79 0.91 4.4 2.1l 0.82 0.38z"],"9":[32,32,"M 21.36 18.21c -2.37 2.23 -4.76 3.34 -7.16 3.34 -2.62 0 -4.72 -1.04 -6.3 -3.13 -1.47 -1.9 -2.21 -4.2 -2.21 -6.9 0 -2.91 0.86 -5.51 2.58 -7.81 1.87 -2.48 4.22 -3.72 7.06 -3.72 3.45 0 6.2 1.49 8.24 4.47 1.83 2.62 2.75 5.73 2.75 9.32 0 5.1 -1.69 9.4 -5.06 12.9 -3.38 3.5 -7.6 5.27 -12.66 5.3v -1.67c 1.54 -0.07 2.78 -0.25 3.72 -0.54 5.17 -1.58 8.19 -5.44 9.05 -11.58zM 21.68 14.98c 0.03 -0.68 0.05 -1.33 0.05 -1.94 0 -2.51 -0.43 -4.81 -1.29 -6.9 -1.15 -2.77 -2.8 -4.15 -4.95 -4.15 -1.87 0 -3.25 0.95 -4.15 2.86 -0.72 1.47 -1.08 3.25 -1.08 5.33 0 2.23 0.34 4.13 1.02 5.71 0.93 2.15 2.37 3.23 4.31 3.23 2.37 0 4.4 -1.38 6.09 -4.15z"],"10":[32,32,"M 8.26 2.22v 22.17c0 2.64 1.13 3.95 3.38 3.95h 0.57v 1.5h -11.81v -1.5h 0.76c 2.17 0 3.25 -1.32 3.25 -3.95v -14.54c0 -2.67 -0.95 -4.01 -2.84 -4.01h -1.17v -1.5h 0.45c 2.3 0 4.38 -0.7 6.24 -2.12l 1.17 0zM 12.55 16.86c0 -3.45 0.72 -6.63 2.17 -9.52 1.82 -3.6 4.31 -5.4 7.46 -5.4 3.05 0 5.46 1.54 7.24 4.62 1.45 2.53 2.17 5.44 2.17 8.74 0 3.45 -0.72 6.61 -2.17 9.47 -1.82 3.53 -4.29 5.29 -7.41 5.29 -3.01 0 -5.4 -1.52 -7.19 -4.57 -1.52 -2.56 -2.28 -5.44 -2.28 -8.63zM 16.56 15.25c0 2.94 0.32 5.57 0.95 7.91 0.96 3.6 2.54 5.4 4.73 5.4 3.56 0 5.35 -3.71 5.35 -11.14 0 -9.17 -1.93 -13.76 -5.79 -13.76 -3.49 0 -5.24 3.56 -5.24 10.69l 0 0.89z"],"11":[32,32,"M 11.2 1.93v 22.59c0 2.69 1.12 4.03 3.35 4.03h 0.57v 1.53h -12.03v -1.53h 0.79c 2.27 0 3.41 -1.34 3.41 -4.03v -14.81c0 -2.73 -0.96 -4.08 -2.9 -4.08h -1.19v -1.53h 0.46c 2.35 0 4.46 -0.72 6.36 -2.16l 1.19-0zM 25.62 1.93v 22.59c0 2.69 1.12 4.03 3.35 4.03h 0.57v 1.53h -12.03v -1.53h 0.79c 2.27 0 3.41 -1.34 3.41 -4.03v -14.81c0 -2.73 -0.96 -4.08 -2.89 -4.08h -1.19v -1.53h 0.45c 2.35 0 4.46 -0.72 6.36 -2.16l 1.19-0z"],"12":[32,32,"M 8.39 1.94v 22.46c0 2.68 1.11 4.03 3.32 4.03h 0.58v 1.57h -11.96v -1.57h 0.7c 2.26 0 3.38 -1.34 3.38 -4.03v -14.76c0 -2.72 -0.93 -4.08 -2.8 -4.08h -1.23v -1.52h 0.47c 2.33 0 4.43 -0.7 6.3 -2.1l 1.23-0zM 31.67 23.12l -2.04 6.95h -17.1v -1.52c 0.82 -0.93 2.63 -2.8 5.43 -5.6 1.67 -1.67 3.35 -3.46 5.02 -5.37 0.82 -0.94 1.46 -1.71 1.93 -2.34 0.97 -1.48 1.46 -2.95 1.46 -4.43s -0.45 -2.78 -1.34 -3.91c -0.9 -1.13 -2.08 -1.69 -3.56 -1.69 -3.08 0 -5.49 2.1 -7.24 6.3l -1.52 -0.58c 2.1 -5.84 5.37 -8.75 9.8 -8.75 2.18 0 4.05 0.74 5.6 2.22 1.55 1.48 2.33 3.33 2.33 5.54 0 2.84 -1.61 5.6 -4.84 8.29l -3.33 2.68c -2.14 1.79 -3.91 3.48 -5.31 5.08 -0.12 0.12 -0.31 0.33 -0.58 0.64h 8.93c 1.36 0 2.37 -0.25 3.04 -0.76 0.66 -0.5 1.26 -1.42 1.81 -2.74h 1.52z"],"13":[32,32,"M 8.55 1.96v 22.57c0 2.65 1.13 3.98 3.38 3.98h 0.53v 1.54h -11.99v -1.54h 0.77c 2.3 0 3.44 -1.32 3.44 -3.98v -14.79c0 -2.73 -0.97 -4.1 -2.91 -4.1h -1.19v -1.54h 0.48c 2.33 0 4.43 -0.71 6.29 -2.14h 1.19zM 18.64 16.92l -0.71 -1.31 0.54 -0.3c 1.78 -1.11 3.43 -2.22 4.96 -3.35 1.52 -1.13 2.29 -2.4 2.29 -3.83 0 -0.99 -0.38 -1.81 -1.13 -2.46 -0.75 -0.66 -1.58 -0.98 -2.49 -0.98 -2.3 0 -4.71 1.39 -7.25 4.16l -1.19 -0.89c 2.61 -3.96 5.82 -5.94 9.62 -5.94 1.66 0 3.07 0.42 4.22 1.25 1.35 0.91 2.02 2.16 2.02 3.74 0 1.11 -0.48 2.2 -1.43 3.26 -0.56 0.59 -1.5 1.41 -2.85 2.44l -0.53 0.48c 0.24 -0.04 0.53 -0.06 0.89 -0.06 1.74 0 3.17 0.67 4.28 1.99 1.11 1.33 1.66 2.84 1.66 4.54 0 3.01 -1.27 5.5 -3.8 7.48 -2.3 1.9 -4.97 2.85 -8.02 2.85 -2.81 0 -5.01 -0.59 -6.59 -1.78l 0.83 -1.19c 1.86 0.87 3.56 1.31 5.11 1.31 2.22 0 4.2 -0.73 5.94 -2.2 1.74 -1.46 2.61 -3.29 2.61 -5.46 0 -1.46 -0.43 -2.71 -1.3 -3.74 -0.87 -1.03 -2.02 -1.54 -3.45 -1.54 -1.26 0 -2.67 0.52 -4.22 1.54z"],"14":[32,32,"M 8.28 2.28v 22.05c0 2.6 1.08 3.9 3.25 3.9h 0.52v 1.49h -11.62v -1.49h 0.74c 2.2 0 3.3 -1.3 3.3 -3.9v -14.47c0 -2.64 -0.93 -3.96 -2.79 -3.96h -1.14v -1.49h 0.46c 2.24 0 4.27 -0.71 6.09 -2.12l 1.2-0zM 27.48 21.91v 2.3c0 2.56 0.89 3.85 2.68 3.85h 0.74v 1.49h -10.88v -1.49h 0.85c 1.78 0 2.68 -1.26 2.68 -3.79v -2.35h -10.94v -2.3l 11.56 -16.99h 3.31v 17.34h 0.28c 1.1 0 1.92 -0.88 2.45 -2.64h 1.37l -0.68 4.59 -3.42-0zM 24.46 19.62v -14.47l -9.69 14.47h 9.69z"],"15":[32,32,"M 9.22 2.26v 21.92c0 2.61 1.08 3.91 3.25 3.91h 0.55v 1.49h -11.68v -1.49h 0.77c 2.2 0 3.31 -1.3 3.31 -3.91v -14.38c0 -2.64 -0.94 -3.96 -2.81 -3.96h -1.16v -1.49h 0.44c 2.28 0 4.33 -0.7 6.17 -2.09h 1.16zM 16.93 2.81h 9.97c 1.29 0 2.06 -0.14 2.31 -0.44h 1.43l -0.83 3.75h -12.17l -1.16 5.4c 1.72 -0.7 3.27 -1.05 4.63 -1.05 2.64 0 4.87 0.88 6.69 2.65s 2.73 3.96 2.73 6.61c0 3.08 -1.17 5.56 -3.52 7.44 -2.21 1.73 -4.87 2.59 -7.99 2.59 -1.84 0 -3.63 -0.28 -5.4 -0.83l 0.55 -1.38c 1.47 0.4 2.77 0.6 3.91 0.6 2.28 0 4.27 -0.75 5.98 -2.26s 2.56 -3.38 2.56 -5.62c0 -1.95 -0.63 -3.54 -1.9 -4.79 -1.27 -1.25 -2.85 -1.87 -4.76 -1.87 -1.8 0 -3.47 0.63 -5.01 1.87l -0.94 -0.17 2.92 -12.51z"],"16":[32,32,"M 9.53 2.3v 21.92c0 2.61 1.08 3.91 3.25 3.91h 0.55v 1.49h -11.68v -1.49h 0.77c 2.2 0 3.31 -1.3 3.31 -3.91v -14.38c0 -2.64 -0.94 -3.96 -2.81 -3.96h -1.16v -1.49h 0.44c 2.28 0 4.33 -0.7 6.17 -2.09h 1.16z M 16.94 14.22c 2.03 -1.9 4.07 -2.86 6.13 -2.86 2.24 0 4.04 0.89 5.39 2.67 1.26 1.63 1.89 3.59 1.89 5.9 0 2.52 -0.74 4.73 -2.21 6.63 -1.63 2.09 -3.65 3.13 -6.08 3.13 -2.92 0 -5.25 -1.26 -7 -3.78 -1.57 -2.21 -2.35 -4.84 -2.35 -7.88 0 -3.22 0.89 -6.19 2.67 -8.91 1.78 -2.72 4.16 -4.64 7.14 -5.78 1.69 -0.65 3.47 -0.97 5.34 -0.97v 1.43c -3.99 0.21 -6.97 1.81 -8.94 4.79 -1.01 1.54 -1.67 3.41 -1.98 5.62zM 16.66 16.99c -0.03 0.55 -0.04 1.11 -0.04 1.66 0 2.12 0.37 4.08 1.1 5.9 0.95 2.36 2.35 3.55 4.19 3.55 1.6 0 2.79 -0.81 3.59 -2.44 0.61 -1.26 0.92 -2.78 0.92 -4.56 0 -1.9 -0.29 -3.53 -0.88 -4.88 -0.8 -1.84 -2.03 -2.76 -3.69 -2.76 -2.03-0 -3.76 1.18 -5.21 3.55z"],"17":[32,32,"M 9.62 2.34v 21.92c0 2.61 1.08 3.91 3.25 3.91h 0.55v 1.49h -11.68v -1.49h 0.77c 2.2 0 3.31 -1.3 3.31 -3.91v -14.38c0 -2.64 -0.94 -3.96 -2.81 -3.96h -1.16v -1.49h 0.44c 2.28 0 4.33 -0.7 6.17 -2.09h 1.16z M 22.49 29.66h -3.98v -0.42c0 -2.52 0.8 -5.69 2.38 -9.49 2.4 -5.74 4.62 -10.13 6.64 -13.19l 0.28 -0.42h -9.31c -1.34 0 -2.36 0.28 -3.06 0.84 -0.7 0.56 -1.22 1.5 -1.57 2.81h -1.54l 1.68 -7.44h 0.98c 0.59 0.31 1.62 0.47 3.09 0.47h 12.16v 2.1c -0.43 0.63 -1 1.62 -1.68 2.99 -1.31 2.56 -2.51 5.53 -3.6 8.93 -1.62 5.02 -2.45 9.29 -2.48 12.82z"],"18":[32,32,"M 9.46 2.34v 21.92c0 2.61 1.08 3.91 3.25 3.91h 0.55v 1.49h -11.68v -1.49h 0.77c 2.2 0 3.31 -1.3 3.31 -3.91l-0 -14.38c0 -2.64 -0.94 -3.96 -2.81 -3.96h -1.16v -1.49h 0.44c 2.28 0 4.33 -0.7 6.17 -2.09h 1.16z M 18.26 15.82l -0.61 -0.41c -1.78 -1.2 -2.96 -2.16 -3.52 -2.9 -0.72 -0.92 -1.08 -1.99 -1.08 -3.22 0 -2.08 0.89 -3.79 2.67 -5.1 1.66 -1.23 3.58 -1.84 5.77 -1.84 2.06 0 3.9 0.54 5.49 1.61 1.81 1.2 2.72 2.77 2.72 4.74 0 2.39 -1.71 4.32 -5.12 5.79 3.88 1.84 5.82 4.4 5.82 7.68 0 2.36 -0.92 4.23 -2.77 5.61 -1.66 1.26 -3.74 1.88 -6.24 1.88 -2.35 0 -4.36 -0.58 -6.05 -1.75 -1.94 -1.32 -2.91 -3.06 -2.91 -5.24s 1.03 -3.97 3.1 -5.38c 0.56 -0.37 1.47 -0.86 2.72 -1.47zM 19.85 16.47c -2.81 1.26 -4.22 3.23 -4.22 5.93 0 1.75 0.57 3.15 1.71 4.21 1.14 1.06 2.6 1.58 4.39 1.58 1.59 0 2.95 -0.42 4.06 -1.26s 1.67 -2.01 1.67 -3.51c0 -2.26 -1.52 -4.1 -4.56 -5.5l -3.04 -1.44zM 23 13.75c 2.47 -1.07 3.71 -2.68 3.71 -4.83 0 -1.47 -0.53 -2.65 -1.57 -3.54 -1.05 -0.89 -2.34 -1.33 -3.87 -1.33 -1.28 0 -2.39 0.34 -3.33 1.01 -1.03 0.74 -1.55 1.72 -1.55 2.94 0 1.5 0.72 2.71 2.16 3.63 0.28 0.18 1.53 0.78 3.75 1.79l 0.7 0.32z"],"19":[32,32,"M 9.61 2.34v 21.92c0 2.61 1.08 3.91 3.25 3.91h 0.55v 1.49h -11.68v -1.49h 0.77c 2.2 0 3.31 -1.3 3.31 -3.91v -14.38c0 -2.64 -0.94 -3.96 -2.81 -3.96h -1.16v -1.49h 0.44c 2.28 0 4.33 -0.7 6.17 -2.09h 1.16z M 26.03 17.89c -2.02 1.9 -4.06 2.85 -6.12 2.85 -2.24 0 -4.03 -0.89 -5.38 -2.67 -1.26 -1.63 -1.89 -3.59 -1.89 -5.89 0 -2.48 0.73 -4.7 2.21 -6.67 1.59 -2.12 3.6 -3.17 6.03 -3.17 2.94 0 5.29 1.27 7.04 3.82 1.56 2.24 2.35 4.89 2.35 7.96 0 4.35 -1.44 8.02 -4.32 11.01 -2.88 2.99 -6.49 4.5 -10.81 4.53v -1.43c 1.32 -0.06 2.37 -0.21 3.17 -0.46 4.41 -1.35 6.99 -4.64 7.72 -9.89zM 26.31 15.13c 0.03 -0.58 0.04 -1.13 0.04 -1.66 0 -2.15 -0.37 -4.11 -1.1 -5.89 -0.98 -2.36 -2.39 -3.54 -4.23 -3.54 -1.6 0 -2.77 0.81 -3.54 2.44 -0.61 1.26 -0.92 2.77 -0.92 4.55 0 1.9 0.29 3.52 0.87 4.87 0.8 1.84 2.02 2.76 3.68 2.76 2.02 0 3.75 -1.18 5.2 -3.54z"],"20":[32,32,"M 17.01 22.6l -1.83 6.53h -15.19v -1.4c 0.74 -0.87 2.35 -2.63 4.85 -5.27 1.5 -1.59 2.99 -3.27 4.47 -5.04 0.74 -0.87 1.3 -1.62 1.7 -2.25 0.88 -1.35 1.32 -2.73 1.32 -4.14 0 -1.38 -0.4 -2.6 -1.21 -3.65 -0.81 -1.05 -1.85 -1.58 -3.13 -1.58 -2.75 0 -4.91 1.97 -6.46 5.9l -1.36 -0.54c 1.84 -5.52 4.75 -8.29 8.72 -8.29 1.96 0 3.62 0.7 5 2.12s 2.06 3.15 2.06 5.22c0 2.64 -1.43 5.22 -4.3 7.75l -2.98 2.61c -1.9 1.68 -3.48 3.26 -4.72 4.73 -0.09 0.09 -0.26 0.3 -0.51 0.63h 7.91c 1.22 0 2.14 -0.26 2.76 -0.77 0.54 -0.45 1.06 -1.31 1.57 -2.57h 1.32z M 16.34 16.8c0 -3.21 0.6 -6.17 1.79 -8.88 1.48 -3.36 3.52 -5.04 6.09 -5.04 2.55 0 4.54 1.43 5.97 4.29 1.2 2.36 1.79 5.1 1.79 8.22 0 3.24 -0.6 6.17 -1.79 8.8 -1.46 3.3 -3.49 4.95 -6.09 4.95 -2.47 0 -4.44 -1.41 -5.9 -4.24 -1.25 -2.42 -1.87 -5.11 -1.87 -8.09zM 19.62 15.34c0 4.24 0.56 7.54 1.68 9.9 0.78 1.65 1.78 2.48 3.01 2.48 2.94 0 4.41 -3.45 4.41 -10.34 0 -3.03 -0.23 -5.6 -0.7 -7.69 -0.81 -3.45 -2.17 -5.17 -4.1 -5.17 -2.87 0 -4.3 3.33 -4.3 9.99v 0.84z"],"W":[32,32,"M 31.91 18.36c -2.19 -1.23 -3.59 -1.85 -4.21 -1.85 -0.45 0 -0.8 0.34 -1.05 1.03s -0.76 1.03 -1.51 1.03c -0.31 0 -0.94 -0.11 -1.9 -0.34 -0.53 0.81 -0.8 1.33 -0.8 1.56 0 0.31 0.23 0.67 0.69 1.09s 0.85 0.63 1.16 0.63c 0.2 0 0.47 -0.04 0.82 -0.13 0.34 -0.08 0.57 -0.13 0.69 -0.13 0.34 0 0.52 0.63 0.52 1.9 0 1.21 -0.28 3.06 -0.84 5.56 -0.73 -2.86 -1.5 -4.29 -2.31 -4.29 -0.11 0 -0.34 0.08 -0.69 0.25 -0.35 0.17 -0.61 0.25 -0.78 0.25 -0.81 0 -1.54 -0.74 -2.19 -2.23 -1.29 0.2 -1.94 0.86 -1.94 1.98 0 0.56 0.26 1.01 0.78 1.35 0.52 0.34 0.78 0.58 0.78 0.72 0 0.76 -1.11 1.92 -3.33 3.5 -1.18 0.84 -1.99 1.43 -2.44 1.77 0.39 -0.51 0.79 -1.16 1.18 -1.98 0.45 -0.93 0.67 -1.64 0.67 -2.15 0 -0.28 -0.32 -0.67 -0.97 -1.18s -0.97 -1.04 -0.97 -1.6c0 -0.48 0.17 -1.07 0.51 -1.77 -0.36 -0.42 -0.8 -0.63 -1.3 -0.63 -1.12 0 -1.68 0.37 -1.68 1.09 0 -0.51 0 -0.13 0 1.14 0.03 0.93 -0.67 1.39 -2.11 1.39 -1.09 0 -2.93 -0.25 -5.51 -0.76 2.92 -0.73 4.38 -1.57 4.38 -2.53 0 0.11 -0.06 -0.22 -0.17 -1.01 -0.11 -0.87 0.51 -1.66 1.85 -2.36 -0.25 -1.29 -0.93 -1.94 -2.02 -1.94 -0.17 0 -0.48 0.29 -0.93 0.88 -0.45 0.59 -0.87 0.89 -1.26 0.89 -0.67 0 -1.54 -0.73 -2.61 -2.19 -0.51 -0.73 -1.28 -1.81 -2.32 -3.24 0.65 0.34 1.29 0.67 1.94 1.01 0.84 0.39 1.51 0.59 2.02 0.59 0.39 0 0.78 -0.34 1.16 -1.03s 0.88 -1.03 1.5 -1.03c 0.09 0 0.65 0.17 1.68 0.51 0.53 -0.81 0.8 -1.42 0.8 -1.81 0 -0.34 -0.2 -0.72 -0.61 -1.16s -0.78 -0.65 -1.12 -0.65c -0.14 0 -0.36 0.04 -0.65 0.13 -0.29 0.08 -0.51 0.13 -0.65 0.13 -0.51 0 -0.76 -0.63 -0.76 -1.9 0 -0.34 0.32 -2.26 0.97 -5.77 -0.03 0.42 0.15 1.21 0.55 2.36 0.48 1.4 1.04 2.1 1.69 2.1 0.11 0 0.34 -0.08 0.67 -0.25s 0.6 -0.25 0.8 -0.25c 0.65 0 1.18 0.36 1.6 1.09l 0.63 1.14c 0.59 0 1.08 -0.21 1.47 -0.63s 0.59 -0.93 0.59 -1.52c0 -0.62 -0.26 -1.09 -0.78 -1.41s -0.78 -0.57 -0.78 -0.74c0 -0.59 0.93 -1.59 2.78 -2.99 1.49 -1.12 2.46 -1.78 2.91 -1.98 -1.21 1.63 -1.81 2.82 -1.81 3.58 0 0.39 0.24 0.81 0.72 1.26 0.59 0.53 0.93 0.91 1.01 1.14 0.28 0.65 0.25 1.53 -0.08 2.65 0.76 0.53 1.33 0.8 1.73 0.8 0.81 0 1.22 -0.42 1.22 -1.26 0 -0.08 -0.04 -0.35 -0.1 -0.8 -0.07 -0.45 -0.09 -0.7 -0.06 -0.76 0.11 -0.39 0.88 -0.59 2.32 -0.59 0.9 0 2.76 0.25 5.6 0.76 -0.62 0.17 -1.54 0.42 -2.78 0.76 -1.12 0.34 -1.69 0.72 -1.69 1.14 0 0.2 0.07 0.53 0.21 1.01s 0.21 0.83 0.21 1.05c0 0.39 -0.25 0.76 -0.76 1.09l -1.43 1.01c 0.34 0.62 0.56 0.98 0.67 1.09 0.28 0.34 0.66 0.51 1.14 0.51 0.34 0 0.65 -0.29 0.93 -0.88s 0.73 -0.88 1.35 -0.88c 0.76 0 1.61 0.7 2.57 2.11 0.53 0.79 1.36 1.98 2.48 3.58zM 22.57 15.92c0 -1.8 -0.66 -3.35 -1.98 -4.67s -2.88 -1.98 -4.67 -1.98c -1.82 0 -3.4 0.65 -4.72 1.96s -1.99 2.87 -2.02 4.69c -0.03 1.8 0.64 3.35 2 4.65 1.36 1.3 2.94 1.96 4.74 1.96 1.91 0 3.5 -0.63 4.78 -1.87 1.28 -1.25 1.9 -2.83 1.88 -4.74zM 21.94 15.92c0 1.71 -0.58 3.13 -1.73 4.25 -1.15 1.12 -2.58 1.69 -4.29 1.69 -1.66 0 -3.07 -0.57 -4.25 -1.73 -1.18 -1.15 -1.77 -2.55 -1.77 -4.21 0 -1.63 0.6 -3.02 1.79 -4.19 1.19 -1.17 2.6 -1.75 4.23 -1.75s 3.04 0.59 4.23 1.77c 1.19 1.18 1.79 2.57 1.79 4.17z"],"U":[32,32,"M 23.11 29.09c -1.9 1.94 -4.25 2.9 -7.03 2.9 -3.13 0 -5.61 -1.07 -7.44 -3.21 -1.73 -2.04 -2.6 -4.64 -2.6 -7.79 0 -3.4 1.48 -7.27 4.43 -11.62 2.41 -3.57 5.25 -6.69 8.51 -9.38 -0.48 2.17 -0.71 3.72 -0.71 4.64 0 2.11 0.66 4.16 1.99 6.17 1.63 2.38 2.87 4.14 3.72 5.3 1.32 2 1.99 3.96 1.99 5.86 0 2.82 -0.95 5.2 -2.85 7.13zM 23.06 18.22c -0.51 -1.14 -1.1 -1.89 -1.78 -2.27 0.1 0.2 0.15 0.49 0.15 0.87 0 0.71 -0.2 1.73 -0.61 3.06l -0.66 2.04c0 1.19 0.59 1.78 1.78 1.78 1.26 0 1.89 -0.83 1.89 -2.5 0 -0.85 -0.25 -1.84 -0.76 -2.98z"],"B":[32,32,"M 31.41 15.48c0 2.09 -0.76 3.51 -2.28 4.27 -0.44 0.22 -1.84 0.52 -4.18 0.9 -1.52 0.25 -2.28 0.84 -2.28 1.76v 3.85c0 0.16 0.05 0.65 0.14 1.47l 0.14 1.52c0 0.47 -0.11 1.25 -0.33 2.33 -0.6 0.13 -1.3 0.27 -2.09 0.43 -0.25 -0.95 -0.38 -1.6 -0.38 -1.95 0 -0.16 0.04 -0.4 0.12 -0.71 0.08 -0.32 0.12 -0.55 0.12 -0.71 0 -0.22 -0.2 -0.84 -0.59 -1.85h -0.74c -0.1 0.16 -0.13 0.36 -0.1 0.62 0.13 0.54 0.17 1 0.14 1.38 -0.54 0.38 -1.28 0.89 -2.23 1.52 -0.22 -0.06 -0.3 -0.1 -0.24 -0.1v -3.37c -0.06 -0.16 -0.22 -0.22 -0.47 -0.19h -0.57l -0.57 4.46c -0.44 0.03 -0.98 0.03 -1.61 0 -0.22 -1.04 -0.62 -2.59 -1.19 -4.65h -0.38c -0.35 1.11 -0.54 1.71 -0.57 1.8 0 0.13 0.04 0.37 0.12 0.73 0.08 0.36 0.12 0.61 0.12 0.74 0 0.1 -0.03 0.33 -0.1 0.71l -0.14 1.14c -0.06 0.06 -0.14 0.1 -0.24 0.1 -0.95 0 -1.58 -0.24 -1.9 -0.71 -0.32 -0.47 -0.44 -1.14 -0.38 -2l 0.38 -5.7c0 -0.1 0.03 -0.22 0.1 -0.38 0.06 -0.16 0.1 -0.27 0.1 -0.33 0 -0.25 -0.27 -0.76 -0.81 -1.52 -0.09 -0.03 -0.59 -0.14 -1.47 -0.33 -0.54 -0.13 -1.6 -0.35 -3.18 -0.67 -2.19 -0.41 -3.28 -2.17 -3.28 -5.27 0 -4.62 1.9 -8.47 5.7 -11.54 0.16 0.85 0.43 1.99 0.81 3.42 0.28 0.06 0.9 0.21 1.85 0.43 0.19 0.06 1.16 0.41 2.9 1.04 -0.89 -0.54 -2.04 -1.41 -3.47 -2.61 -0.54 -0.63 -0.81 -1.69 -0.81 -3.18 0 -0.35 0.6 -0.76 1.8 -1.24 1.07 -0.44 1.88 -0.69 2.42 -0.76 1.71 -0.22 3.02 -0.33 3.94 -0.33 3.96 0 7.15 1.01 9.59 3.04 -0.79 0.92 -2.15 1.9 -4.08 2.94 0.76 0.03 1.87 -0.27 3.32 -0.9 1.46 -0.63 2.07 -0.95 1.85 -0.95 0.25 0 0.76 0.51 1.52 1.52 0.57 0.76 1.03 1.44 1.38 2.04 1.01 1.8 1.69 3.75 2.04 5.84 0 0.73 0.01 1.25 0.05 1.57v 0.38h 0zM 13.22 16.33c0 -1.36 -0.59 -2.65 -1.78 -3.87s -2.46 -1.83 -3.82 -1.83c -1.2 0 -2.26 0.51 -3.18 1.53s -1.38 2.15 -1.38 3.39c0 1.08 0.52 1.78 1.57 2.1 0.67 0.19 1.6 0.3 2.8 0.33h 2.61c 2.12 0.03 3.18 -0.52 3.18 -1.66zM 18.4 22.22v -1.47c -0.22 -0.41 -0.44 -0.84 -0.66 -1.28 -0.19 -0.63 -0.54 -1.52 -1.04 -2.66l -0.52 5.55c0 0.44 -0.1 0.67 -0.28 0.67 -0.13 0 -0.22 -0.03 -0.28 -0.09 -0.22 -3.35 -0.33 -4.81 -0.33 -4.37v -1.66c -0.06 -0.1 -0.14 -0.14 -0.24 -0.14 -1.08 1.11 -1.61 2.9 -1.61 5.37 0 1.36 0.13 2.2 0.38 2.52 0.25 -0.06 0.54 -0.17 0.85 -0.33 0.13 -0.06 0.49 -0.1 1.09 -0.1 0.6 0 1.33 0.19 2.18 0.57 0.32 0 0.47 -0.85 0.47 -2.56zM 29.13 15.6c0 -1.27 -0.47 -2.41 -1.42 -3.42s -2.04 -1.5 -3.27 -1.5c -1.33 0 -2.57 0.61 -3.73 1.83s -1.73 2.49 -1.73 3.82c0 1.11 0.54 1.66 1.61 1.66h 5.46c 2.06 -0.03 3.09 -0.83 3.09 -2.39z"],"R":[32,32,"M 30.86 22.31c -1.39 3.32 -4.16 4.98 -8.3 4.98 -0.76 0 -1.58 0.1 -2.47 0.28 -1.33 0.28 -1.99 0.68 -1.99 1.19 0 0.16 0.11 0.34 0.33 0.55 0.22 0.21 0.41 0.31 0.57 0.31 -0.79 0 -0.25 0.02 1.61 0.07s 3.04 0.07 3.51 0.07c -2.75 1.61 -7.36 2.36 -13.81 2.23 -2.12 -0.03 -3.94 -0.96 -5.46 -2.8 -1.49 -1.74 -2.23 -3.69 -2.23 -5.84 0 -2.28 0.77 -4.22 2.3 -5.81 1.53 -1.6 3.44 -2.4 5.72 -2.4 0.51 0 1.18 0.11 2.02 0.33s 1.4 0.33 1.68 0.33c 1.17 0 2.63 -0.48 4.37 -1.45s 2.56 -1.45 2.47 -1.45c -0.32 3.32 -1.42 5.55 -3.32 6.69 -1.36 0.79 -2.04 1.57 -2.04 2.33 0 0.47 0.28 0.85 0.85 1.14 0.44 0.22 0.93 0.33 1.47 0.33 0.82 0 1.63 -0.51 2.42 -1.52 0.79 -1.01 1.14 -1.93 1.04 -2.75 -0.1 -0.95 -0.03 -2.09 0.19 -3.42 0.06 -0.38 0.29 -0.85 0.69 -1.4s 0.75 -0.89 1.07 -1.02c0 0.28 -0.1 0.76 -0.31 1.42s -0.31 1.16 -0.31 1.47c0 0.7 0.19 1.23 0.57 1.61 0.57 -0.22 1.07 -0.93 1.52 -2.14 0.38 -0.92 0.6 -1.8 0.66 -2.66 -1.33 -0.06 -2.6 -0.66 -3.82 -1.8s -1.83 -2.37 -1.83 -3.7c0 -0.22 0.03 -0.44 0.1 -0.67 0.19 0.28 0.47 0.73 0.85 1.33 0.54 0.79 0.95 1.19 1.24 1.19 0.38 0 0.57 -0.4 0.57 -1.19 0 -1.01 -0.27 -1.93 -0.81 -2.75 -0.6 -0.98 -1.38 -1.47 -2.33 -1.47 -0.44 0 -1.11 0.24 -1.99 0.71 -0.89 0.47 -1.69 0.71 -2.42 0.71 -0.22 0 -1.2 -0.29 -2.94 -0.85 3.07 -0.51 4.6 -0.96 4.6 -1.38 0 -1.07 -2.1 -1.8 -6.31 -2.18 -0.41 -0.03 -1.17 -0.1 -2.28 -0.19 0.13 -0.16 1.03 -0.33 2.71 -0.52 1.42 -0.16 2.42 -0.24 2.99 -0.24 7.53 0 12.31 3.65 14.33 10.96 0.35 -0.29 0.52 -0.77 0.52 -1.44 0 -0.87 -0.25 -1.96 -0.76 -3.27 -0.19 -0.51 -0.49 -1.28 -0.9 -2.31 2.59 3.31 3.89 6.44 3.89 9.39 0 1.56 -0.36 2.97 -1.09 4.24 -0.47 0.86 -1.36 1.96 -2.66 3.29 -1.3 1.33 -2.18 2.37 -2.66 3.1 1.74 -0.47 2.88 -0.84 3.42 -1.09 1.2 -0.54 2.29 -1.34 3.27 -2.42 0 0.41 -0.17 1.03 -0.52 1.85zM 10.17 3.66c0 0.57 -0.32 0.93 -0.95 1.09l -1.23 0.19c -0.44 0.22 -1.09 1.09 -1.95 2.61 -0.1 -0.47 -0.24 -1.14 -0.43 -1.99 -0.28 0.03 -0.76 0.28 -1.42 0.76 -0.28 0.22 -0.74 0.55 -1.38 1 0.19 -1.14 0.82 -2.29 1.9 -3.46 1.14 -1.3 2.25 -1.95 3.32 -1.95 1.42 0 2.13 0.59 2.13 1.76zM 18.42 8.02c0 0.54 -0.29 0.99 -0.88 1.35s -1.16 0.55 -1.73 0.55c -0.76 0 -1.44 -0.43 -2.04 -1.28 -0.73 -1.04 -1.47 -1.72 -2.23 -2.04 0.16 -0.16 0.35 -0.24 0.57 -0.24 0.28 0 0.77 0.22 1.45 0.66s 1.11 0.67 1.31 0.67c 0.16 0 0.42 -0.22 0.78 -0.67s 0.77 -0.66 1.21 -0.66c 1.04 0 1.57 0.55 1.57 1.66z"],"G":[32,32,"M 31.73 17.96c0 0.6 -0.23 1.14 -0.7 1.62s -1 0.72 -1.6 0.72c -0.96 0 -1.67 -0.45 -2.12 -1.35l -2.12 -0.09c -0.45 0 -1.34 0.2 -2.66 0.58 -1.41 0.39 -2.22 0.7 -2.43 0.94 -0.33 0.36 -0.6 1.2 -0.81 2.52 -0.18 1.08 -0.27 1.88 -0.27 2.39 0 0.81 0.13 1.4 0.38 1.78s 0.78 0.69 1.57 0.94c 0.79 0.26 1.28 0.4 1.46 0.43 0.12 0 0.31 -0.01 0.58 -0.04h 0.54c 0.39 0 0.79 0.06 1.22 0.18 0.6 0.18 0.86 0.42 0.77 0.72 -0.42 -0.06 -1.16 0.03 -2.21 0.27l 1.26 0.63c0 0.36 -0.51 0.54 -1.53 0.54 -0.27 0 -0.64 -0.06 -1.1 -0.18 -0.47 -0.12 -0.77 -0.18 -0.92 -0.18h -0.58c -0.03 0.3 -0.12 0.75 -0.27 1.35 -0.51 -0.03 -1.11 -0.33 -1.8 -0.9s -1.13 -0.85 -1.3 -0.85c -0.18 0 -0.44 0.29 -0.77 0.85 -0.33 0.57 -0.49 0.96 -0.49 1.17 -0.39 -0.21 -0.72 -0.6 -0.99 -1.17 -0.12 -0.39 -0.26 -0.78 -0.4 -1.17 -0.3 0.03 -0.86 0.66 -1.67 1.89h -0.23c -0.06 -0.09 -0.29 -0.72 -0.68 -1.89 -0.93 -0.3 -1.8 -0.45 -2.61 -0.45 -0.39 0 -0.99 0.09 -1.8 0.27l -1.26 -0.09c 0.18 -0.18 0.7 -0.53 1.57 -1.03 1.02 -0.6 1.8 -0.9 2.34 -0.9 0.09 0 0.21 0.01 0.36 0.04 0.15 0.03 0.27 0.04 0.36 0.04 0.21 0 0.55 -0.11 1.01 -0.34 0.47 -0.22 0.73 -0.43 0.81 -0.61 0.08 -0.18 0.11 -0.65 0.11 -1.4 0 -1.71 -0.45 -2.98 -1.35 -3.83 -0.78 -0.75 -2.07 -1.29 -3.87 -1.62 -0.48 1.71 -1.83 2.57 -4.05 2.57 -0.72 0 -1.44 -0.43 -2.16 -1.3s -1.08 -1.67 -1.08 -2.39c0 -1.11 0.46 -2.02 1.39 -2.75 -0.75 -0.78 -1.13 -1.57 -1.13 -2.38 0 -0.75 0.23 -1.41 0.7 -1.98 0.47 -0.57 1.07 -0.9 1.82 -0.99 -0.06 -0.96 0.26 -1.62 0.94 -1.98 -0.33 -0.33 -0.49 -0.91 -0.49 -1.75 0 -0.99 0.33 -1.82 0.99 -2.48s 1.49 -0.99 2.48 -0.99c 1.08 0 1.97 0.38 2.66 1.13 0.87 -2.97 2.75 -4.46 5.63 -4.46 1.5 0 2.82 0.6 3.96 1.8 0.42 0.45 0.63 0.69 0.63 0.72 -0.36 0 -0.18 -0.07 0.54 -0.2s 1.24 -0.2 1.58 -0.2c 1.17 0 2.21 0.43 3.1 1.3 0.78 0.78 1.32 1.77 1.62 2.97 0.21 0.03 0.54 0.12 0.99 0.27 0.66 0.33 0.99 0.9 0.99 1.71 0 0.15 -0.12 0.44 -0.36 0.85 1.92 1.08 2.88 2.58 2.88 4.5 0 0.54 -0.21 1.29 -0.63 2.25 0.78 0.45 1.17 1.11 1.17 1.98zM 13.19 19.94v -0.58c0 -0.69 -0.34 -1.32 -1.01 -1.89s -1.36 -0.85 -2.05 -0.85c -0.84 0 -1.62 0.2 -2.34 0.58 1.59 -0.09 3.39 0.83 5.4 2.75zM 12.38 14.36c -0.45 -0.51 -0.84 -1.04 -1.17 -1.58 -1.26 0.33 -1.89 0.7 -1.89 1.12 0.36 -0.03 0.89 0.04 1.57 0.2s 1.19 0.25 1.49 0.25zM 15.12 12.96v -1.98c -0.72 -0.12 -1.16 -0.18 -1.3 -0.18v 0.68l 1.3 1.49zM 20.97 11.7c -0.36 -0.15 -1.04 -0.45 -2.02 -0.9v 3.87c 1.41 -0.81 2.08 -1.8 2.02 -2.97zM 23.45 17.01l -0.99 -1.22c -0.6 0.42 -1.21 0.85 -1.82 1.28s -1.15 0.92 -1.6 1.46c 1.35 -0.72 2.82 -1.23 4.41 -1.53z"],"C":[32,32,"M 13.41 5.93c 1.01 -1.43 1.68 -3.07 2.59 -4.57 0.88 1.45 1.52 3.03 2.48 4.43 2.05 3.03 4.69 5.67 7.73 7.72 1.4 0.97 2.99 1.61 4.43 2.5 -1.46 0.87 -3.04 1.51 -4.44 2.48 -3.08 2.08 -5.76 4.77 -7.82 7.87 -0.92 1.36 -1.54 2.89 -2.39 4.28 -0.88 -1.44 -1.52 -3.03 -2.49 -4.42 -2.05 -3.03 -4.69 -5.68 -7.72 -7.72 -1.4 -0.96 -2.98 -1.6 -4.42 -2.49 1.5 -0.9 3.13 -1.57 4.56 -2.58 2.92 -2.01 5.47 -4.57 7.48 -7.49zM 7.37 16c 3.36 2.33 6.29 5.26 8.62 8.62 2.34 -3.36 5.26 -6.3 8.63 -8.62 -3.37 -2.33 -6.29 -5.26 -8.63 -8.62 -2.33 3.36 -5.26 6.29 -8.62 8.62z"],"X":[32,32,"M 18.24 29.44v -1.38c 1.98 -0.22 2.96 -0.79 2.96 -1.71 0 -0.66 -0.26 -1.33 -0.79 -1.99l -5.46 -6.72 -4.31 5.09c -1.08 1.25 -1.62 2.28 -1.62 3.09 0 1.25 0.99 2 2.97 2.26v 1.38h -10.52v -1.38c 1.33 -0.26 2.46 -0.74 3.4 -1.43 0.65 -0.51 1.53 -1.42 2.64 -2.7l 6.49 -7.52 -7.5 -9.1c -0.97 -1.18 -1.73 -1.95 -2.27 -2.31 -0.72 -0.51 -1.73 -0.84 -3.02 -0.99v -1.43h 12.4v 1.38c -1.87 0.37 -2.8 0.94 -2.8 1.71 0 0.52 0.25 1.09 0.75 1.71l 4.96 6.01 3.99 -4.91c 0.72 -0.88 1.08 -1.66 1.08 -2.32 0 -1.1 -0.88 -1.82 -2.65 -2.15v -1.43h 9.87v 1.38c -0.86 0.18 -1.46 0.35 -1.78 0.5 -1.08 0.52 -2.73 2.04 -4.95 4.59 -0.36 0.41 -1.87 2.27 -4.53 5.58l 7.97 9.81c 1.73 2.13 3.49 3.35 5.29 3.64v 1.38h -12.57z"],"Y":[32,32,"M 18.16 23.58c0 1.72 0.28 2.93 0.85 3.63s 1.52 1.05 2.86 1.05l 0.32 -0.04v 1.53h -12.41v -1.53h 0.4c 1.34 0.03 2.3 -0.31 2.86 -1.01s 0.85 -1.89 0.85 -3.59v -5.4l -7.9 -11.57c -0.32 -0.43 -0.6 -0.81 -0.85 -1.13s -0.47 -0.58 -0.69 -0.77c -0.35 -0.3 -0.72 -0.5 -1.11 -0.63s -0.89 -0.22 -1.51 -0.3v -1.57h 12.05v 1.53c -1.21 0.11 -2.03 0.28 -2.46 0.5 -0.43 0.23 -0.65 0.65 -0.65 1.27 0 0.27 0.05 0.54 0.16 0.81s 0.26 0.55 0.44 0.85l 6.13 8.87 4.47 -6.57c 0.43 -0.59 0.74 -1.1 0.93 -1.53s 0.31 -0.83 0.36 -1.21c0 -0.05 0 -0.11 0 -0.16s0 -0.11 0 -0.16c0 -0.83 -0.23 -1.45 -0.69 -1.85s -1.25 -0.66 -2.38 -0.77v -1.57h 9.95v 1.53c -0.32 0.05 -0.62 0.13 -0.89 0.22 -0.27 0.09 -0.52 0.22 -0.77 0.38 -0.43 0.24 -0.87 0.63 -1.33 1.15s -1.01 1.26 -1.65 2.2l -7.38 10.48v 5.36h-0z"],"Z":[32,32,"M 26.68 29.74h -23.17v -1.17l 18.38 -24.66h -8.18c -1.34 0.03 -2.38 0.17 -3.1 0.42 -0.72 0.26 -1.4 0.75 -2.02 1.47 -0.05 0.05 -0.1 0.11 -0.14 0.16s -0.09 0.11 -0.14 0.16c -0.11 0.16 -0.21 0.3 -0.3 0.42s -0.18 0.25 -0.26 0.38c -0.03 0.08 -0.07 0.16 -0.12 0.24s -0.11 0.16 -0.16 0.24c -0.05 0.16 -0.12 0.33 -0.2 0.5 -0.08 0.17 -0.17 0.38 -0.28 0.63l -1.45 -0.04v -6.25h 22v 1.09l -18.54 24.75h 8.02c 1.21 0.03 2.17 0 2.88 -0.08s 1.38 -0.25 2 -0.52c 0.08 -0.03 0.15 -0.05 0.22 -0.08s 0.13 -0.05 0.18 -0.08c 0.38 -0.19 0.74 -0.4 1.09 -0.65s 0.7 -0.52 1.05 -0.85c 0.24 -0.24 0.48 -0.5 0.72 -0.79s 0.5 -0.6 0.77 -0.95l 1.05 -1.49h 1.53l -1.81 7.13z"],"S":[32,32,"M16 0.38l 3.13 4.41 0.75 -1.3 1.39 -0.02 2.72 -1.31 0.23 3.01 0.68 1.21 -0.75 1.3 5.38 0.51 -2.25 4.92h 1.5l 0.71 1.19 2.49 1.7 -2.49 1.7 -0.71 1.19h -1.5l 2.25 4.92 -5.38 0.51 0.75 1.3 -0.68 1.21 -0.23 3.01 -2.72 -1.31 -1.39 -0.02 -0.75 -1.3 -3.13 4.41 -3.13 -4.41 -0.75 1.3 -1.39 0.02 -2.72 1.31 -0.23 -3.01 -0.68 -1.21 0.75 -1.3 -5.38 -0.51 2.25 -4.92h -1.5l -0.71 -1.19 -2.49 -1.7 2.49 -1.7 0.71 -1.19h 1.5l -2.25 -4.92 5.39 -0.51 -0.75 -1.3 0.68 -1.21 0.23 -3.01 2.72 1.31 1.39 0.02 0.75 1.3 3.13 -4.41zM16 20.89l -2.25 3.93 2.25 3.93 2.25 -3.93 -2.25 -3.93zM 10.05 4.41l -1.12 0.65v 1.29l 1.12 0.65 4.32 8.07 -9.15 0.29 -1.12 -0.65 -1.12 0.65v 1.29l 1.12 0.65 1.12 -0.65 9.15 0.29 -4.32 8.07 -1.12 0.65-0 1.29 1.12 0.65 1.12 -0.65v -1.29l 4.83 -7.78 4.83 7.78v 1.29l 1.12 0.65 1.12 -0.65v -1.29l -1.12 -0.65 -4.32 -8.07 9.15 -0.29 1.12 0.65 1.12 -0.65v -1.29l -1.12 -0.65 -1.12 0.65 -9.15 -0.29 4.32 -8.07 1.12 -0.65v -1.29l -1.12 -0.65 -1.12 0.65 0 1.29 -4.83 7.78 -4.83 -7.78-0 -1.29 -1.12 -0.65zM 20.24 18.45l 2.27 3.91 4.53 0.01 -2.27 -3.91 -4.53 -0.01zM 11.76 18.45l -4.53 0.01 -2.27 3.91 4.53 -0.01 2.27 -3.91zM 27.04 9.63l -4.53 0.01 -2.27 3.91 4.53 -0.01 2.27 -3.91zM 4.96 9.63l 2.27 3.91 4.53 0.01 -2.27 -3.91 -4.53 -0.01zM16 3.25l -2.25 3.93 2.25 3.93 2.25 -3.93 -2.25 -3.93z"],"E":[27,32,"M 20.35 2.51c 0.45 -0.07 0.87 -0.23 1.31 -0.32 -0.01 0.18 0.03 0.35 0.05 0.53 0.02 0.71 0.14 1.41 0.21 2.11 0.15 1.09 0.34 2.17 0.57 3.25 0.09 0.42 0.16 0.84 0.28 1.25 0.14 0.44 0.18 0.9 0.35 1.33 0.14 0.5 0.29 1.01 0.47 1.5 0.12 0.29 0.2 0.59 0.31 0.89 0.15 0.52 0.41 1 0.6 1.51 0.1 0.28 0.24 0.53 0.35 0.8 0.16 0.41 0.36 0.75 0.57 1.13 0.39 0.74 0.62 1.15 0.93 1.53 0.17 0.27 0.36 0.55 0.57 0.79 0.12 0.15 0.29 0.28 0.31 0.48 -0.26 0.1 -0.51 0.22 -0.76 0.33 -0.77 0.25 -1.51 0.58 -2.24 0.92 -1.01 0.43 -1.97 0.98 -2.91 1.55 -1.41 0.85 -2.75 1.82 -3.96 2.95 -0.77 0.72 -1.5 1.48 -2.17 2.29 -0.24 0.3 -0.48 0.61 -0.68 0.95 -0.2 0.35 -0.47 0.66 -0.68 1 -0.11 0.18 -0.2 0.36 -0.33 0.53 -0.14 -0.17 -0.25 -0.36 -0.36 -0.55 -0.86 -1.42 -1.92 -2.72 -3.12 -3.88 -1.41 -1.36-3 -2.52 -4.68 -3.52 -0.86 -0.49 -1.75 -0.95 -2.64 -1.38 -0.24 -0.12 -0.5 -0.18 -0.73 -0.33 -0.64 -0.31 -1.31 -0.51 -1.96 -0.81 0.17 -0.33 0.41 -0.62 0.62 -0.92 0.45 -0.61 0.82 -1.27 1.19 -1.93 0.96 -1.74 1.66 -3.6 2.22 -5.5 0.57 -1.91 0.94 -3.88 1.19 -5.85 0.1 -0.74 0.16 -1.49 0.21 -2.24 0 -0.21 0.02 -0.43 0.05 -0.64 0.21 0 0.42 0.05 0.63 0.11 0.7 0.2 1.42 0.33 2.13 0.45 1.14 0.19 2.28 0.35 3.43 0.41 0.73 0.04 1.47 0.1 2.21 0.1 0.71 0 1.41 -0.06 2.11 -0.1 0.66 -0.05 1.31 -0.12 1.97 -0.23 0.56 -0.09 0.66 -0.1 0.73 -0.12 0.56 -0.1 1.1 -0.22 1.65 -0.39zM 17.22 4.61c -0.68 0.25 -1.39 0.38 -2.1 0.52 -0.55 0.07 -1.11 0.13 -1.66 0.11 -1.08 0.03 -2.18 -0.14 -3.19 -0.54 -0.01 0.13 -0.01 0.25 0.01 0.38 0.07 0.52 0.1 1.04 0.04 1.56 -0.08 1.15 -0.39 2.26 -0.79 3.33 -0.1 0.27 -0.24 0.53 -0.29 0.82 -1.01 2.27 -2.36 4.37 -3.89 6.31 -0.15 0.19 -0.31 0.36 -0.44 0.57 0.23 0 0.44 -0.09 0.66 -0.14 1.13 -0.29 2.27 -0.51 3.43 -0.62 0.8 -0.11 1.6 -0.08 2.4 -0.08 0.9 0.01 1.79 0.13 2.66 0.37 0.04 0.08 0.01 0.17 -0.01 0.24 -0.29 0.94 -0.46 1.9 -0.57 2.88 -0.13 1.18 -0.11 2.37 -0.09 3.55 0.07 1.21 0.17 2.42 0.41 3.61 0.1 -0.42 0.15 -0.84 0.25 -1.26 0.24 -1.06 0.6 -2.08 1.02 -3.09 0.7 -1.68 1.56 -3.29 2.49 -4.85 1.01 -1.68 2.11 -3.3 3.29 -4.86 0.1 -0.1 0.06 -0.25 0.06 -0.38 -0.09 0 -0.19 0.01 -0.28 0.03 -0.5 0.11-1 0.18 -1.5 0.26 -0.36 0.04 -0.71 0.11 -1.07 0.12 0.05 0.01 0.1 0.03 0.14 0.04 -0.21 -0.01 -0.41 0 -0.62 0.01 -0.54 0.08 -1.09 0.04 -1.63 0.05 -0.53 -0.01 -1.06 0.03 -1.58 -0.05 -0.45 0 -0.88 -0.13 -1.32 -0.16 -0.03 -0.44 0.09 -0.87 0.17 -1.3 0.56 -2.64 1.97 -5.04 3.79 -7.01 0.13 -0.14 0.34 -0.24 0.43 -0.42 -0.06 -0.06 -0.15 0 -0.22 0.01z"],"P":[32,32,"M25 15.98c 0.02 -1.75 -0.54 -3.51 -1.62 -4.87 -0.53 -0.58 -0.96 -1.24 -1.51 -1.78 -1.23 -1.22 -3.06 -1.3 -4.54 -2.06 -0.09 -0.77 -0.37 -1.54 -0.2 -2.32 0.05 -0.26 0.13 -0.52 -0.01 -0.77 -0.39 -0.89 -0.06 -1.86 -0.12 -2.79 -0.05 -0.49 -0.02 -1.08 -0.48 -1.38 -0.11 1.01 -0.48 1.95 -0.78 2.91 -0.14 0.75 -0.14 1.53 -0.46 2.23 0.2 0.71 -0.2 1.32 -0.64 1.84 -0.97 0.5 -2.12 0.61 -2.96 1.34 -0.6 0.51 -1.25 0.96 -1.92 1.37 -0.51 0.63 -1.06 1.24 -1.29 2.04 -0.9 1.09 -1.01 2.55 -1.52 3.83 -0.01 1.89 0.37 3.93 1.58 5.45 0.86 0.71 1.47 1.68 2.33 2.39 0.83 0.49 1.72 0.9 2.57 1.35 0.56 0.13 1.14 0.19 1.69 0.35 0.45 2.32 0.76 4.7 1.66 6.9 0.3 -0.9 0.26 -1.87 0.52 -2.79 0.36 -1.35 -0.38 -2.76 0.04 -4.08 0.63 -0.57 1.69 -0.2 2.39 -0.68 1.34 -0.82 2.75 -1.63 3.72 -2.89 0.36 -0.72 1.12 -1.27 1.12 -2.13 0.01 -1.17 0.69 -2.27 0.43 -3.45zM 15.08 23.14c -0.97 -0.23 -1.87 -0.7 -2.68 -1.26 -0.87 -0.58 -1.2 -1.67 -2.06 -2.26 -0.81 -0.96 -0.63 -2.28 -0.96 -3.42 0.13 -0.8 0.29 -1.59 0.37 -2.39 0.39 -0.64 1 -1.15 1.17 -1.92 0.58 -0.83 1.46 -1.4 2.16 -2.12 0.51 -0.59 1.33 -0.34 2 -0.36 -0.07 0.65 -0.12 1.33 0.04 1.97 0.08 0.4 0.26 0.79 0.2 1.2 -0.14 0.88 0.2 1.76 -0.04 2.64 -0.47 1.82 0.04 3.66 0.09 5.5 -0.07 0.81 -0.1 1.63 -0.29 2.43zM 22.42 19.69c -0.64 0.46 -1.19 1.02 -1.75 1.56 -0.97 0.67 -1.93 1.39 -3.09 1.72 0.1 -0.83 0.21 -1.68 -0.06 -2.48 -0.65 -1.83 0.15 -3.74 0.28 -5.58 -0.12 -1.1 -0.01 -2.27 -0.51 -3.28 -0.07 -0.76 0.26 -1.49 0.48 -2.21 0.77 0.3 1.49 0.72 2.12 1.25 0.77 0.58 1.95 0.95 2.12 2.02 0.09 0.71 0.86 1.13 0.84 1.85 -0.05 1.72 0.19 3.51 -0.44 5.15z"],"T":[32,32,"M 27.26 16.23h -12.87l 4.71 -3.35c -1.75 -1.39 -3.78 -2.08 -6.07 -2.08 -1.15 0 -1.94 0.22 -2.36 0.66 -0.42 0.44 -0.64 1.23 -0.64 2.38 0 3.17 1.63 6.56 4.89 10.15l -3.71 3.76c -4.32 -5.26 -6.48 -9.96 -6.48 -14.1 0 -2.48 0.75 -4.45 2.24 -5.92 1.5 -1.47 3.48 -2.2 5.96 -2.2 3.02 0 6.32 1.15 9.88 3.44l 2.76 -4.71 1.68 11.97z"],"Q":[32,32,"M 15.77 4.74v 12.87l 3.35 -4.71c 1.39 1.75 2.08 3.78 2.08 6.07 0 1.15 -0.22 1.94 -0.66 2.36 -0.44 0.42 -1.23 0.64 -2.38 0.64 -3.17 0 -6.56 -1.63 -10.15 -4.89l -3.76 3.71c 5.26 4.32 9.96 6.48 14.1 6.48 2.48 0 4.45 -0.75 5.92 -2.24 1.47 -1.5 2.2 -3.48 2.2 -5.96 0 -3.02 -1.15 -6.32 -3.44 -9.88l 4.71 -2.76 -11.97 -1.68z"]};
+
+/* ==== js/modules/mana.js ==== */
+/* mana.js — the real mana symbols, wherever the app shows a colour or a mana cost
+   (his ask, 2 Dec 2026: "the real mana symbols instead of a colored letter circle in all the
+   places where they appear").
+
+   Each symbol is drawn here as a small inline SVG: a circle in the symbol's colour and, on it, the
+   black shape of the symbol from mana-glyphs.js (the Mana font's shapes, see dev/build-mana.js and dev/README.md).
+   Inline, so there is no font file, no picture to fetch and nothing new for the page's
+   Content-Security-Policy, and the symbols show without a network.
+
+   - manaSym("W")      one symbol: W U B R G C, 0-20, X Y Z, T (tap), Q (untap), S (snow), E (energy),
+                       P and W/P (Phyrexian), W/U (hybrid), 2/W and C/W, W/U/P. Anything else: "".
+   - manaCost(text)    escapes text and turns every {..} it knows into a symbol: "{2}{U} // {R}".
+   - manaCi("WU")      a colour identity as symbols, one per letter; "" is colourless.
+   - manaBoot()        puts the symbols into the colour buttons that index.html writes as letters.
+
+   The colours are the Mana font's own for cost symbols (.ms-cost in its CSS, MIT). A colour button
+   that is off shows its symbol grey and faint (.pip in app.css). */
+
+const MANA_BG = {W: "#f0f2c0", U: "#b5cde3", B: "#aca29a", R: "#db8664", G: "#93b483", C: "#beb9b2"};
+const MANA_NAME = {W: "White", U: "Blue", B: "Black", R: "Red", G: "Green", C: "Colourless"};
+const MANA_INK = "#111";
+
+// the shape `name` fitted into a square of side `size` centred on (cx, cy)
+function manaShape(name, cx, cy, size, ink){
+  const g = MANA_GLYPHS[name];
+  if (!g) return "";
+  const k = size / Math.max(g[0], g[1]);
+  const x = cx - g[0] * k / 2, y = cy - g[1] * k / 2;
+  return `<path fill="${ink || MANA_INK}" transform="translate(${+x.toFixed(2)} ${+y.toFixed(2)}) scale(${+k.toFixed(4)})" d="${g[2]}"/>`;
+}
+
+// one symbol as an <svg>, or "" when the code is not one the app can draw
+function manaSym(code, cls){
+  const c = String(code || "").toUpperCase().replace(/[{}]/g, "");
+  const svg = inner => `<svg class="ms${cls ? " " + cls : ""}" viewBox="0 0 32 32" role="img" aria-label="{${c}}">${inner}</svg>`;
+  const disc = fill => `<circle cx="16" cy="16" r="16" fill="${fill}"/>`;
+  const BIG = 24.5;                         // the shape fills the circle as in the font: 1 em in 1.3 em
+  const part = c.split("/");
+  if (part.length === 1){
+    if (c === "Q") return svg(disc(MANA_INK) + manaShape("Q", 16, 16, BIG, "#fff"));
+    if (!MANA_GLYPHS[c]) return "";
+    return svg(disc(MANA_BG[c] || MANA_BG.C) + manaShape(c, 16, 16, BIG));
+  }
+  const phy = part[part.length - 1] === "P";
+  const cols = phy ? part.slice(0, -1) : part;
+  if (cols.length === 1){                   // W/P: the colour's circle with the Phyrexian shape
+    if (!MANA_BG[cols[0]]) return "";
+    return svg(disc(MANA_BG[cols[0]]) + manaShape("P", 16, 16, BIG));
+  }
+  if (cols.length !== 2 || !cols.every(x => MANA_GLYPHS[x])) return "";
+  // a hybrid: split from bottom left to top right, the first half on the top left
+  const d = 11.31;                          // 16 / sqrt 2
+  const half = (fill, sweep) => `<path fill="${fill}" d="M${16 - d} ${16 + d}A16 16 0 0 ${sweep} ${16 + d} ${16 - d}Z"/>`;
+  const bg = x => MANA_BG[x] || MANA_BG.C;
+  return svg(half(bg(cols[0]), 1) + half(bg(cols[1]), 0)
+    + manaShape(phy ? "P" : cols[0], 10.2, 10.2, 13) + manaShape(phy ? "P" : cols[1], 21.8, 21.8, 13));
+}
+
+// text with {..} symbols in it (a mana cost, rules text), escaped, symbols drawn
+function manaCost(text){
+  return esc(String(text || "")).replace(/\{([^{}]{1,8})\}/g, (m, k) => manaSym(k) || m);
+}
+
+// a colour identity ("WU", or ["W", "U"]) as symbols; nothing is colourless
+function manaCi(ci){
+  const cs = (Array.isArray(ci) ? ci.join("") : String(ci || "")).toUpperCase().split("").filter(x => MANA_NAME[x] && x !== "C");
+  return `<span class="msci" title="${cs.length ? cs.map(x => MANA_NAME[x]).join(", ") : "Colourless"}">${
+    (cs.length ? cs : ["C"]).map(x => manaSym(x)).join("")}</span>`;
+}
+
+// the colour buttons index.html writes with a letter in them (Cards and Collection tabs)
+function manaBoot(){
+  for (const b of document.querySelectorAll("button.pip[data-c]")){
+    const c = b.dataset.c;
+    if (!MANA_NAME[c] || b.querySelector("svg")) continue;
+    b.innerHTML = manaSym(c);
+    b.title = MANA_NAME[c] + (c === "C" ? " (no colour)" : "");
+    b.setAttribute("aria-label", MANA_NAME[c]);
+  }
+}
+
+/* ==== js/modules/wants.js ==== */
+/* ---------- the wants list (3 Dec 2026) ---------- */
+/* His ask: "is it possible with this to add things to the wishlist that is not part of an upgrade?
+   my friend is collecting the lotr set and he would need that to find the last few ones
+   efficiently". The friend uses his own copy of the app, and a want is either one exact printing or
+   any printing: "there should be an option for both". Design: dev/specs/2026-12-03-wants-list-design.md.
+
+   A want: {k (card key), name, n (copies he wants to own), print: null | {id, set, setName, cn, img,
+   big, eur, colors, land}, at}. "Still to get" is n less what he owns: that printing's copies for an
+   exact want, the copies no built deck uses for "any printing". So a card scanned in ticks itself
+   off. The list lives in the decks file (wants) and on its own page in the Decks tab; the Store view
+   (store.js) shows it next to the upgrade round. test-store.js. */
+
+const WANTSKEY = "mtgSetBrowser.wants.v1";
+let WANTS = [];
+let wantsOpen = false, wantsMsg = "";
+try { const a = JSON.parse(localStorage.getItem(WANTSKEY) || "null"); if (Array.isArray(a)) WANTS = a; } catch (e){}
+
+const wantKey = w => "w:" + (w.print ? w.print.id : w.k);
+function wantsSave(){
+  try { localStorage.setItem(WANTSKEY, JSON.stringify(WANTS)); } catch (e){}
+  if (typeof saveDecks === "function") saveDecks();
+}
+// copies he has toward a want
+function wantHave(w){
+  if (w.print) return (OWNED[w.print.id] || {}).q | 0;
+  const held = typeof heldCount === "function" ? heldCount(w.k) : 0;
+  const used = typeof usedElsewhere === "function" ? usedElsewhere(w.k, -1) : 0;
+  return Math.max(0, held - used);
+}
+const wantLeft = w => Math.max(0, (w.n | 0) - wantHave(w));
+
+// A printing from the Cards tab (cardFrom's shape) as the print part of a want.
+function wantPrintOf(c){
+  if (!c || !okId(c.id)) return null;
+  const v = parseFloat(c.prices && c.prices.eur);
+  return {id: c.id, set: String(c.set || ""), setName: String(c.setName || c.set || ""), cn: String(c.cn || ""),
+    img: okUrl(c.img), big: okUrl(c.big || c.img), eur: isNaN(v) ? null : v,
+    colors: (c.colors || []).filter(x => /^[WUBRG]$/.test(x)), land: /\bLand\b/.test(c.type || "") && !/\bCreature\b/.test(c.type || "")};
+}
+
+// Adds a want unless the same one is there. Returns true when it added one.
+function wantAdd(name, print, n){
+  name = String(name || "").split(" // ")[0].trim();
+  if (!name) return false;
+  const w = {k: normName(name), name, n: Math.max(1, n | 0 || 1), print: print || null, at: new Date().toISOString()};
+  if (WANTS.some(x => wantKey(x) === wantKey(w))) return false;
+  WANTS.push(w);
+  return true;
+}
+function wantAddCards(cards){
+  let added = 0;
+  for (const c of cards) if (wantAdd(c.n, wantPrintOf(c), 1)) added++;
+  if (added) wantsSave();
+  return added;
+}
+function wantSetN(key, n){
+  const i = WANTS.findIndex(w => wantKey(w) === key);
+  if (i < 0) return;
+  if (n > 0) WANTS[i].n = n | 0; else WANTS.splice(i, 1);
+  wantsSave();
+}
+// "2 Sol Ring", "2x Sol Ring", "Sol Ring" - one a line, as any printing; a set code or number after
+// the name, as Moxfield and Archidekt write it, is dropped
+function wantPaste(text){
+  let added = 0;
+  for (const raw of String(text || "").split(/\r?\n/)){
+    const m = raw.trim().match(/^(\d+)\s*x?\s+(.+)$/i);
+    const n = m ? +m[1] : 1;
+    const name = (m ? m[2] : raw.trim()).replace(/\s+\([^)]*\).*$/, "").replace(/\s+\*[A-Z]\*$/, "").trim();
+    if (name && !/^(\/\/|#)/.test(name) && wantAdd(name, null, n)) added++;
+  }
+  if (added) wantsSave();
+  return added;
+}
+
+const wantsImg = w => (w.print && w.print.img)
+  || "https://api.scryfall.com/cards/named?format=image&version=small&exact=" + encodeURIComponent(w.name);
+
+function wantsNav(){
+  const left = WANTS.filter(w => wantLeft(w) > 0).length;
+  return `<div class="setrow${wantsOpen ? " sel" : ""}" data-wantsopen="1"><b>Wants list</b><span class="pc">${left || "—"}</span>
+    <span class="pc" style="grid-column:1/3;color:#6f6d63">${WANTS.length ? `cards you want, outside any deck · ${left} still to get` : "cards you want, outside any deck · none yet"}</span></div>`;
+}
+
+function wantsPageHtml(){
+  const list = WANTS.slice().sort((a, b) => (wantLeft(b) > 0) - (wantLeft(a) > 0) || a.name.localeCompare(b.name));
+  const got = WANTS.filter(w => !wantLeft(w)).length;
+  const tile = w => {
+    const left = wantLeft(w), have = wantHave(w), key = wantKey(w);
+    return `<div class="wanttile${left ? "" : " got"}"><img loading="lazy" alt="" data-imgerr="hide" src="${esc(wantsImg(w))}">
+      <div class="wantname" title="${esc(w.name)}">${esc(w.name)}</div>
+      <div class="sub">${w.print ? esc(w.print.setName) + " #" + esc(w.print.cn) : "any printing"}</div>
+      <div class="sub">${left ? `have ${have} of ${w.n}` : "&#10003; you have it"}</div>
+      <div class="wantctl"><span class="step"><button type="button" data-wantn="${esc(key)}" data-dir="-1" aria-label="One copy fewer">&minus;</button><b>${w.n}</b>
+      <button type="button" data-wantn="${esc(key)}" data-dir="1" aria-label="One copy more">+</button></span>
+      <button type="button" data-wantdel="${esc(key)}" title="Take it off the list" aria-label="Take ${esc(w.name)} off the list">&#10005;</button></div></div>`;
+  };
+  return `<div id="wantspage"><h2 style="margin:0 0 6px">Wants list</h2>
+    <div class="sub" style="max-width:760px;margin-bottom:12px">Cards you want that are not part of a deck: a set you are completing,
+      a card for later. Each is <b>one exact printing</b> or <b>any printing</b>. A card leaves the list of things to get by itself
+      once it is in your collection. Add cards with <b>Add missing to wants</b> on a set's page (Cards tab), with the buttons in a
+      card's details, or paste names below.</div>
+    <div class="tools" style="margin-bottom:12px"><button type="button" id="wantsstore" class="on"${WANTS.some(w => wantLeft(w)) ? "" : " disabled"}>Store view</button>
+      ${got ? `<button type="button" id="wantsclean">Remove the ${got} you have</button>` : ""}
+      <span class="sub">${esc(wantsMsg)}</span></div>
+    ${list.length ? `<div class="wantgrid">${list.map(tile).join("")}</div>` : `<div class="msg">Nothing on the list yet.</div>`}
+    <details style="margin-top:16px"${list.length ? "" : " open"}><summary>Paste a list of names (any printing)</summary>
+      <textarea id="wantspaste" rows="6" placeholder="One card a line, like:&#10;2 Sol Ring&#10;Gandalf the White" style="width:100%;max-width:520px;margin-top:8px"></textarea>
+      <div class="tools"><button type="button" id="wantspasteadd">Add these</button></div></details></div>`;
+}
+
+function wantsAfterRender(){
+  const nav = document.getElementById("decknav");
+  if (nav && !nav.querySelector("[data-wantsopen]")){
+    const after = nav.querySelector("[data-tokmgr]") || nav.querySelector("[data-roundopen]");
+    if (after) after.insertAdjacentHTML("afterend", wantsNav()); else nav.insertAdjacentHTML("afterbegin", wantsNav());
+  }
+  const main = document.getElementById("deckmain");
+  if (!main) return;
+  if (wantsOpen && (openDeck >= 0 || roundOpen || (typeof edhOpen !== "undefined" && edhOpen) || (typeof tokMgr !== "undefined" && tokMgr))) wantsOpen = false;
+  if (wantsOpen) main.innerHTML = wantsPageHtml();
+}
+
+// the two buttons under a card's details
+function wantsDialogBar(id){
+  const c = typeof CARDCACHE !== "undefined" && CARDCACHE[id];
+  const dlg = document.getElementById("dlg");
+  if (!c || !dlg || dlg.querySelector(".wantbar")) return;
+  const col = dlg.children[1] || dlg;
+  const has = WANTS.some(w => w.print && w.print.id === c.id), any = WANTS.some(w => !w.print && w.k === normName(c.n.split(" // ")[0]));
+  col.insertAdjacentHTML("beforeend", `<div class="wantbar tools" style="margin-top:12px">
+    <button type="button" data-wantthis="${esc(c.id)}"${has ? " disabled" : ""}>${has ? "&#10003; On your wants list" : "Want this printing"}</button>
+    <button type="button" data-wantany="${esc(c.id)}"${any ? " disabled" : ""}>${any ? "&#10003; Wanted, any printing" : "Want any printing"}</button></div>`);
+}
+
+function wantsBoot(){
+  if (typeof fsDecksPayload === "function"){
+    const pay = fsDecksPayload;
+    fsDecksPayload = function(){ const p = pay.apply(this, arguments); p.wants = WANTS; return p; };
+  }
+  if (typeof fsApplyDecks === "function"){
+    const app = fsApplyDecks;
+    fsApplyDecks = function(p){
+      const r = app.apply(this, arguments);
+      if (r && p && Array.isArray(p.wants)){
+        WANTS = p.wants.filter(w => w && typeof w.name === "string" && w.k);
+        try { localStorage.setItem(WANTSKEY, JSON.stringify(WANTS)); } catch (e){}
+      }
+      return r;
+    };
+  }
+  if (typeof renderDecks === "function"){
+    const rd = renderDecks;
+    window.renderDecks = function(){ const r = rd.apply(this, arguments); wantsAfterRender(); return r; };
+  }
+  const open = () => {
+    wantsOpen = true; wantsMsg = ""; openDeck = -1; roundOpen = false;
+    if (typeof edhOpen !== "undefined") edhOpen = false;
+    if (typeof tokMgr !== "undefined") tokMgr = false;
+    renderDecks();
+  };
+  const nav = document.getElementById("decknav");
+  if (nav) nav.addEventListener("click", e => {
+    if (e.target.closest("[data-wantsopen]")){ e.stopPropagation(); return open(); }
+    if (e.target.closest("[data-open],[data-edhopen],[data-roundopen],[data-tokmgr]")) wantsOpen = false;
+  }, true);
+  const nb = document.getElementById("dknew");
+  if (nb) nb.addEventListener("click", () => { wantsOpen = false; }, true);
+  const main = document.getElementById("deckmain");
+  if (main) main.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b || !b.closest("#wantspage")) return;
+    if (b.dataset.wantn){
+      const w = WANTS.find(x => wantKey(x) === b.dataset.wantn);
+      if (w) wantSetN(b.dataset.wantn, Math.max(1, w.n + (+b.dataset.dir)));
+    } else if (b.dataset.wantdel) wantSetN(b.dataset.wantdel, 0);
+    else if (b.id === "wantsclean"){ WANTS = WANTS.filter(w => wantLeft(w) > 0); wantsSave(); wantsMsg = ""; }
+    else if (b.id === "wantspasteadd"){
+      const n = wantPaste((document.getElementById("wantspaste") || {}).value);
+      wantsMsg = n ? n + " card" + (n === 1 ? "" : "s") + " added." : "Nothing new to add.";
+    } else if (b.id === "wantsstore"){ if (typeof storeOpen === "function") storeOpen("wants"); return; }
+    else return;
+    renderDecks();
+  });
+  // Cards tab: every missing card in the view, as that set's printing
+  const exp = document.getElementById("exp");
+  if (exp && !document.getElementById("wantmiss")){
+    const b = document.createElement("button");
+    b.id = "wantmiss"; b.type = "button"; b.textContent = "Add missing to wants";
+    b.title = "Put every card of this view that you do not own in any printing on your wants list, as this set's printing";
+    exp.insertAdjacentElement("afterend", b);
+    b.addEventListener("click", () => {
+      const miss = typeof scopeCards === "function" ? scopeCards().filter(c => state(c) === "miss") : [];
+      const n = wantAddCards(miss);
+      b.textContent = miss.length ? (n ? n + " added to wants" : "All already on the list") : "Nothing missing here";
+      setTimeout(() => { b.textContent = "Add missing to wants"; }, 2500);
+      renderDecks();
+    });
+  }
+  // a card's details: "Want this printing" / "Want any printing"
+  if (typeof showCard === "function"){
+    const sc = showCard;
+    window.showCard = async function(id){ const r = await sc.apply(this, arguments); try { wantsDialogBar(id); } catch (e){} return r; };
+  }
+  const dlg = document.getElementById("dlg");
+  if (dlg) dlg.addEventListener("click", e => {
+    const b = e.target.closest("[data-wantthis],[data-wantany]");
+    if (!b) return;
+    const c = CARDCACHE[b.dataset.wantthis || b.dataset.wantany];
+    if (!c) return;
+    const added = b.dataset.wantthis ? wantAdd(c.n, wantPrintOf(c), 1) : wantAdd(c.n, null, 1);
+    if (added) wantsSave();
+    b.disabled = true;
+    b.innerHTML = b.dataset.wantthis ? "&#10003; On your wants list" : "&#10003; Wanted, any printing";
+    renderDecks();
+  });
+  const css = document.createElement("style");
+  css.textContent = `
+.wantgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+html.phone .wantgrid{grid-template-columns:repeat(var(--phcols,2),minmax(0,1fr));gap:10px}
+.wanttile{font-size:12.5px;min-width:0}
+.wanttile img{display:block;width:100%;aspect-ratio:488/680;border-radius:4.75%/3.4%;background:var(--panel2);margin-bottom:5px}
+.wanttile.got img{opacity:.45}
+.wantname{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wantctl{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px}
+.wantctl .step{display:inline-flex;align-items:center;gap:6px}
+.wantctl button{min-width:30px;padding:2px 8px}`;
+  document.head.appendChild(css);
+}
+
+/* ==== js/modules/store.js ==== */
+/* ---------- the Store view (2 Dec 2026) ---------- */
+/* His words, after a visit to a card shop with the phone page: "no pictures and no way of grouping
+   them and also looking through the glass desk with the cards down there finding them one by one by
+   eye i kind of had to memorize a list of which ones i had located and which i hadnt. that felt
+   clunky. also i was only able to see the price of a single printing so i couldnt see if the deal in
+   the store was worth it if the printing differed." He chose a full-screen view of pictures
+   ("A: Store view with pictures") and approved the design (dev/specs/2026-12-02-store-view-design.md).
+
+   - The cards are the upgrade round's buy list (roundShopping), less what has already arrived
+     (ROUNDGOT): per card, "left" = copies still to get.
+   - A tap on a card marks it found. Found marks are their own state (STOREFOUND, the decks file's
+     roundFound): they never change ROUNDGOT, the Build plan or a count. "I bought these" is the
+     one step that turns found into arrived, and it can be undone once.
+   - Groups: colour (default), deck, price. Found cards go to the end.
+   - The ⓘ on a card lists every paper printing with Cardmarket's trend price for each (Scryfall's
+     prices), fetched when asked and kept for a day. "Get ready" fetches them all, at home.
+   - On the phone: a "Store" button in the header, one tap from any tab, while there is a buy list.
+   - 3 Dec: the wants list (wants.js) shows here too, with a Both / Round / Wants switch when both
+     have cards. A want's found copies, once bought, lower what he wants to own.
+   test-store.js. */
+
+const STOREFOUNDKEY = "mtgSetBrowser.roundfound.v1";
+const STOREGROUPKEY = "mtgSetBrowser.storegroup.v1";
+const STORECACHEKEY = "mtgSetBrowser.storecache.v1";      // localStorage, where there is no IndexedDB
+const STORE_DAY = 24 * 3600 * 1000;
+let STOREFOUND = {};
+let STOREGROUP = "colour", STORESORT = "new", STORESRC = "both";      // STORESRC: round, wants or both (wants.js)
+let STOREUNDO = null, STOREASK = false, STORENOTE = "";
+let storeIsOpen = false, storeSheetKey = null, storeZoomKey = null, storeReadyBusy = false;
+// what Scryfall said, kept a day: cards (picture, price, colours) and prints (every printing)
+let STORECACHE = {cards: {}, prints: {}};
+const STOREPRINTS_BUSY = new Map();
+
+try { const o = JSON.parse(localStorage.getItem(STOREFOUNDKEY) || "null"); if (o && typeof o === "object") STOREFOUND = o; } catch (e){}
+try { const g = localStorage.getItem(STOREGROUPKEY); if (["colour", "deck", "price"].includes(g)) STOREGROUP = g; } catch (e){}
+try { const g = localStorage.getItem("mtgSetBrowser.storesrc.v1"); if (["round", "wants", "both"].includes(g)) STORESRC = g; } catch (e){}
+const storeWantsOn = () => typeof WANTS !== "undefined" && typeof wantLeft === "function";
+
+/* ---------- found marks ---------- */
+
+function storeSaveFound(){
+  try { localStorage.setItem(STOREFOUNDKEY, JSON.stringify(STOREFOUND)); } catch (e){}
+  if (typeof saveDecks === "function") saveDecks();      // the folder file, and the phone page's store
+}
+
+// The cards still to get, one row each: the upgrade round's (key = the card's key) and the wants
+// list's (key "w:" + printing id or card key, so a found mark never mixes the two).
+function storeRows(src){
+  src = src || STORESRC;
+  const out = [];
+  if (src !== "round" && storeWantsOn()) for (const w of WANTS){
+    const left = wantLeft(w);
+    if (left <= 0) continue;
+    const key = wantKey(w), seen = storeCard(w.k), p = w.print;
+    out.push({k: key, name: w.name, left, src: "wants", want: w, print: p,
+      found: Math.max(0, Math.min(left, STOREFOUND[key] | 0)),
+      who: [{name: "Wants list", n: w.n}],
+      price: p ? p.eur : seen && seen.eur != null ? seen.eur : null,
+      img: p ? p.img : seen ? seen.img : null, big: p ? p.big : seen ? seen.big : null,
+      colors: p ? p.colors : seen ? seen.colors : null, land: p ? !!p.land : !!(seen && seen.land),
+      cm: seen ? seen.cm : null, known: p ? true : !!(seen && seen.img)});
+  }
+  if (src === "wants" || typeof roundShopping !== "function" || !roundLive()) return out;
+  for (const r of roundShopping().buy){
+    const left = r.n - gotCount(r.k);
+    if (left <= 0) continue;
+    const seen = storeCard(r.k);
+    // the decks whose plan wants it; if none (a deck outside the round), every deck that holds it
+    const plan = r.who.filter(w => w.plan);
+    out.push({k: r.k, name: dispName(r.k), left, src: "round",
+      found: Math.max(0, Math.min(left, STOREFOUND[r.k] | 0)),
+      who: (plan.length ? plan : r.who).map(w => ({name: w.name, n: w.n})),
+      price: seen && seen.eur != null ? seen.eur : null,
+      img: seen ? seen.img : null, big: seen ? seen.big : null,
+      colors: seen ? seen.colors : null, land: !!(seen && seen.land), cm: seen ? seen.cm : null,
+      known: !!(seen && seen.img)});
+  }
+  return out;
+}
+
+function storeSetFound(k, n){
+  const row = storeRows("both").find(r => r.k === k);
+  const left = row ? row.left : 0;
+  n = Math.max(0, Math.min(left, n | 0));
+  if (n) STOREFOUND[k] = n; else delete STOREFOUND[k];
+  storeSaveFound();
+}
+function storeToggle(k){
+  const row = storeRows("both").find(r => r.k === k);
+  if (!row) return;
+  storeSetFound(k, row.found ? 0 : row.left);
+}
+function storeClearFound(){ STOREFOUND = {}; STOREASK = false; storeSaveFound(); }
+
+// Found becomes arrived: arrived = what had arrived + what was found, never more than the list needs.
+function storeBought(){
+  const before = {got: Object.assign({}, ROUNDGOT), found: Object.assign({}, STOREFOUND),
+    wants: storeWantsOn() ? JSON.parse(JSON.stringify(WANTS)) : null};
+  let cards = 0;
+  for (const r of storeRows("both")){
+    if (!r.found) continue;
+    if (r.src === "wants"){ r.want.n -= r.found; cards++; continue; }   // what he wants to own goes down
+    const need = r.left + gotCount(r.k);
+    setGot(r.k, Math.min(need, gotCount(r.k) + r.found));
+    cards++;
+  }
+  if (before.wants){ WANTS = WANTS.filter(w => w.n > 0); wantsSave(); }
+  STOREFOUND = {};
+  storeSaveFound();
+  STOREUNDO = cards ? before : null;
+  STOREASK = false;
+  STORENOTE = cards ? cards + " card" + (cards === 1 ? "" : "s") + " marked as arrived." : "";
+  if (typeof renderDecks === "function") renderDecks();
+  return {changed: cards};
+}
+function storeUndo(){
+  if (!STOREUNDO) return;
+  ROUNDGOT = Object.assign({}, STOREUNDO.got);
+  saveRoundGot();
+  STOREFOUND = Object.assign({}, STOREUNDO.found);
+  if (STOREUNDO.wants && storeWantsOn()){ WANTS = STOREUNDO.wants; wantsSave(); }
+  storeSaveFound();
+  STOREUNDO = null; STORENOTE = "";
+  if (typeof renderDecks === "function") renderDecks();
+}
+
+/* ---------- what Scryfall said ---------- */
+
+// The picture, price and colours of a card: from this session's pricing, else from the day's cache.
+function storeCard(k){
+  const p = typeof ROUNDPRICE !== "undefined" && ROUNDPRICE.get(k);
+  if (p && "img" in p) return p;
+  return STORECACHE.cards[k] || p || null;
+}
+const storeFresh = x => x && x.at && Date.now() - x.at < STORE_DAY;
+
+async function storeCacheLoad(){
+  let text = null;
+  try { if (typeof fsIdbGet === "function" && window.indexedDB) text = await fsIdbGet("storecache"); } catch (e){}
+  if (typeof text !== "string") { try { text = localStorage.getItem(STORECACHEKEY); } catch (e){} }
+  try { const o = JSON.parse(text || "null"); if (o && o.cards && o.prints) STORECACHE = o; } catch (e){}
+}
+let storeCacheTimer = null;
+function storeCacheSave(){
+  clearTimeout(storeCacheTimer);
+  storeCacheTimer = setTimeout(async () => {
+    // a cache of more than a week is no use to anyone
+    const old = Date.now() - 7 * STORE_DAY;
+    for (const part of ["cards", "prints"])
+      for (const k of Object.keys(STORECACHE[part])) if (!(STORECACHE[part][k].at > old)) delete STORECACHE[part][k];
+    const text = JSON.stringify(STORECACHE);
+    try { if (typeof fsIdbPut === "function" && window.indexedDB){ await fsIdbPut("storecache", text); return; } } catch (e){}
+    try { localStorage.setItem(STORECACHEKEY, text); } catch (e){}
+  }, 300);
+}
+// after priceRound: copy what it learnt into the day's cache
+function storeKeepPrices(){
+  if (typeof ROUNDPRICE === "undefined") return;
+  let any = false;
+  for (const [k, p] of ROUNDPRICE){
+    if (!p || (STORECACHE.cards[k] && STORECACHE.cards[k].at >= (p.at || 0))) continue;
+    // an answer without a picture is a card Scryfall did not find - or no connection: keep only the first
+    if (!("img" in p) && (typeof roundPriceNote === "string" && /Couldn/.test(roundPriceNote))) continue;
+    if (!p.at) p.at = Date.now();
+    STORECACHE.cards[k] = "img" in p ? Object.assign({}, p) : {miss: true, at: p.at};
+    any = true;
+  }
+  if (any) storeCacheSave();
+}
+
+// Every paper printing of a card, newest first, with its prices. Never throws.
+async function storePrints(name, force){
+  const k = normName(name);
+  const had = STORECACHE.prints[k];
+  if (had && storeFresh(had) && !force) return had;
+  if (STOREPRINTS_BUSY.has(k)) return STOREPRINTS_BUSY.get(k);
+  const job = (async () => {
+    const rows = [];
+    let url = "https://api.scryfall.com/cards/search?unique=prints&order=released&dir=desc&q="
+      + encodeURIComponent('!"' + name.replace(/"/g, "") + '" game:paper');
+    try {
+      for (let page = 0; url && page < 6; page++){
+        const r = await fetch(url);
+        if (r.status === 404) break;                     // no paper printing by that name
+        if (!r.ok) throw new Error("Scryfall returned " + r.status);
+        const j = await r.json();
+        for (const c of j.data || []){
+          const face = (c.card_faces || [])[0] || {}, iu = c.image_uris || face.image_uris || {};
+          const p = c.prices || {}, num = v => { const x = parseFloat(v); return isNaN(x) ? null : x; };
+          rows.push({set: String(c.set || ""), setName: String(c.set_name || c.set || ""), cn: String(c.collector_number || ""),
+            img: okUrl(iu.small), big: okUrl(iu.normal), when: String(c.released_at || ""),
+            eur: num(p.eur), eurFoil: num(p.eur_foil), eurEtched: num(p.eur_etched),
+            cm: cmLink((c.purchase_uris || {}).cardmarket)});
+        }
+        url = j.has_more && okUrl(j.next_page) ? j.next_page : null;
+      }
+    } catch (e){
+      return had ? Object.assign({}, had, {stale: true}) : {at: 0, rows: [], error: true};
+    }
+    const out = {at: Date.now(), rows};
+    STORECACHE.prints[k] = out;
+    storeCacheSave();
+    return out;
+  })();
+  STOREPRINTS_BUSY.set(k, job);
+  try { return await job; } finally { STOREPRINTS_BUSY.delete(k); }
+}
+
+// Price the list (pictures and colours come with it) unless the day's cache knows every card.
+async function storeLookUp(){
+  const rows = storeRows("both");
+  // a card the day's cache knows (also as one Scryfall did not find) is not asked again
+  const ck = r => r.src === "wants" ? r.want.k : r.k;
+  const stale = r => !storeFresh(STORECACHE.cards[ck(r)]) && !ROUNDPRICE.has(ck(r));
+  if (rows.some(r => r.src === "round" && stale(r)) && typeof priceRound === "function"){ await priceRound(); storeKeepPrices(); }
+  // wants of any printing: one request per 75 names, as the round's pricing
+  const ask = rows.filter(r => r.src === "wants" && !r.print && stale(r));
+  if (ask.length && typeof fetchByNames === "function"){
+    const {out, error} = await fetchByNames(ask.map(r => r.name));
+    const now = Date.now();
+    for (const c of out){
+      const face = (c.card_faces || [])[0] || {}, iu = c.image_uris || face.image_uris || {}, cols = c.colors || face.colors || null;
+      const v = parseFloat((c.prices || {}).eur);
+      STORECACHE.cards[normName(frontOf(c.name))] = {at: now, eur: isNaN(v) ? null : v, cm: cmLink((c.purchase_uris || {}).cardmarket),
+        img: okUrl(iu.small), big: okUrl(iu.normal), colors: Array.isArray(cols) ? cols.filter(x => /^[WUBRG]$/.test(x)) : null,
+        land: /\bLand\b/.test(c.type_line || "") && !/\bCreature\b/.test(c.type_line || "")};
+    }
+    if (!error) for (const r of ask) if (!STORECACHE.cards[r.want.k]) STORECACHE.cards[r.want.k] = {miss: true, at: now};
+    storeCacheSave();
+  }
+  storeRender();
+}
+
+async function storeReady(){
+  if (storeReadyBusy) return;
+  storeReadyBusy = true;
+  try {
+    STORENOTE = "Getting ready… prices and pictures";
+    storeRender();
+    await storeLookUp();
+    const rows = storeRows();
+    let i = 0, bad = 0;
+    for (const r of rows){
+      STORENOTE = "Getting ready… " + (++i) + " of " + rows.length;
+      storeRender();
+      const got = await storePrints(r.name);
+      if (got.error) bad++;
+    }
+    // ask the browser for the pictures now, while there is Wi-Fi (it may keep them)
+    for (const r of storeRows()) if (r.img){ const im = new Image(); im.src = r.img; }
+    STORENOTE = bad ? "Ready, but " + bad + " card" + (bad === 1 ? "" : "s") + " could not be looked up (no connection?)."
+      : "Ready: every printing and price of " + rows.length + " card" + (rows.length === 1 ? "" : "s") + " is kept for a day.";
+  } finally { storeReadyBusy = false; storeRender(); }
+}
+
+/* ---------- drawing ---------- */
+
+const STORE_COLOURS = [["W", "White"], ["U", "Blue"], ["B", "Black"], ["R", "Red"], ["G", "Green"]];
+function storeColourGroup(r){
+  if (!r.known) return "Not looked up yet";
+  if (r.land) return "Lands";
+  const c = r.colors || [];
+  if (c.length > 1) return "Multicolour";
+  if (!c.length) return "Colourless";
+  return STORE_COLOURS.find(x => x[0] === c[0])[1];
+}
+const STORE_ORDER = ["White", "Blue", "Black", "Red", "Green", "Multicolour", "Colourless", "Lands", "Not looked up yet"];
+
+// [{title, rows}] in the order they are shown; found cards last, in "Found"
+function storeGroups(rows){
+  const done = rows.filter(r => r.found >= r.left), open = rows.filter(r => r.found < r.left);
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  let groups = [];
+  if (STOREGROUP === "price"){
+    const s = open.slice().sort((a, b) => (b.price == null ? -1 : b.price) - (a.price == null ? -1 : a.price) || byName(a, b));
+    if (s.length) groups.push({title: "Dearest first", rows: s});
+  } else if (STOREGROUP === "deck"){
+    const m = new Map();
+    for (const r of open) for (const w of r.who){ if (!m.has(w.name)) m.set(w.name, []); m.get(w.name).push(r); }
+    groups = [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([title, rs]) => ({title, rows: rs.sort(byName)}));
+  } else {
+    const m = new Map();
+    for (const r of open){ const g = storeColourGroup(r); if (!m.has(g)) m.set(g, []); m.get(g).push(r); }
+    groups = STORE_ORDER.filter(g => m.has(g)).map(title => ({title, rows: m.get(title).sort(byName)}));
+  }
+  if (done.length) groups.push({title: "Found", rows: done.sort(byName), found: true});
+  return groups;
+}
+
+const storeImgByName = name => "https://api.scryfall.com/cards/named?format=image&version=small&exact=" + encodeURIComponent(name);
+
+function storeTile(r){
+  const left = r.found && r.found < r.left ? r.found + " of " + r.left + " found" : r.left > 1 ? "&times;" + r.left : "";
+  return '<div class="sttile' + (r.found >= r.left ? " found" : "") + '" data-stk="' + esc(r.k) + '" role="button" tabindex="0"'
+    + ' aria-pressed="' + (r.found >= r.left ? "true" : "false") + '" title="Tap when you have found it">'
+    + '<div class="stpic"><img loading="lazy" alt="" data-imgerr="hide" src="' + esc(r.img || storeImgByName(r.name)) + '">'
+    + '<span class="stnm">' + esc(r.name) + '</span>'
+    + (r.found >= r.left ? '<span class="stok" aria-hidden="true">&#10003;</span>' : "")
+    + (left ? '<span class="stqty">' + left + '</span>' : "")
+    + '<button type="button" class="stzoom" data-stzoom="' + esc(r.k) + '" title="Show the picture bigger" aria-label="Show the picture bigger">&#128269;</button>'
+    + (r.print ? '<span class="stset">' + esc(r.print.setName) + '</span>' : "") + '</div>'
+    + '<div class="stline"><span class="stname">' + esc(r.name) + '</span>'
+    + '<span class="stprice">' + (r.price != null ? money(r.price) : "") + '</span>'
+    + '<button type="button" class="stinfo" data-stinfo="' + esc(r.k) + '" title="Every printing, with its price"'
+    + ' aria-label="Every printing of ' + esc(r.name) + ', with its price">&#9432;</button></div></div>';
+}
+
+function storeHtml(){
+  const rows = storeRows();
+  const decks = DECKS.filter(inRound).map(d => d.name);
+  const nWant = storeWantsOn() ? storeRows("wants").length : 0, nRound = storeRows("round").length;
+  const src = (v, t) => '<button type="button" data-stsrc="' + v + '" class="' + (STORESRC === v ? "on" : "") + '">' + t + '</button>';
+  const srcBar = nWant && nRound ? '<span class="stseg">' + src("both", "Both") + src("round", "Round") + src("wants", "Wants") + '</span>' : "";
+  const head = '<div class="sthead"><button type="button" class="stclose" data-stclose="1" aria-label="Close the store view">&#10005;</button>'
+    + '<b>Store</b>';
+  if (!rows.length){
+    const msg = STORESRC === "wants" ? "Nothing to get on your wants list."
+      : !roundLive() ? "No deck is in the upgrade round, and your wants list has nothing to get. Tick the decks you are upgrading under Decks → Upgrade round, or add cards to Decks → Wants list."
+      : "Nothing left to get: the round is covered by what you own and what has arrived.";
+    return head + '</div><div class="stbody">' + (srcBar ? '<div class="sttools">' + srcBar + '</div>' : "") + '<div class="msg">' + msg + '</div>'
+      + (STOREUNDO ? '<div class="stnote">' + esc(STORENOTE) + ' <button type="button" data-stundo="1">Undo</button></div>' : "")
+      + '</div>';
+  }
+  const copies = rows.reduce((a, r) => a + r.left, 0), found = rows.filter(r => r.found).length;
+  const seg = (v, t) => '<button type="button" data-stgroup="' + v + '" class="' + (STOREGROUP === v ? "on" : "") + '">' + t + '</button>';
+  const ask = STOREASK
+    ? '<span class="stask">Mark ' + found + ' card' + (found === 1 ? "" : "s") + ' as arrived? '
+      + '<button type="button" class="on" data-stbuy="yes">Yes</button> <button type="button" data-stbuy="no">No</button></span>'
+    : (found ? '<button type="button" data-stbuy="ask">I bought these (' + found + ')</button>'
+      + '<button type="button" data-stclear="1">Clear found</button>' : "");
+  return head + '<span class="stcount">' + rows.length + ' to get' + (copies !== rows.length ? " (" + copies + " copies)" : "")
+    + ' &middot; ' + found + ' found</span></div>'
+    + '<div class="stbody">'
+    + (srcBar ? '<div class="sttools">' + srcBar + '</div>' : "")
+    + '<div class="sttools"><span class="stseg">' + seg("colour", "Colour") + seg("deck", "Deck") + seg("price", "Price") + '</span>'
+    + '<button type="button" data-stready="1"' + (storeReadyBusy ? " disabled" : "") + ' title="Look up every printing and price now, while you have Wi-Fi">Get ready</button>'
+    + ask + '</div>'
+    + (STORENOTE ? '<div class="stnote">' + esc(STORENOTE) + (STOREUNDO ? ' <button type="button" data-stundo="1">Undo</button>' : "") + '</div>' : "")
+    + (rows.some(r => r.src === "round") ? '<div class="stdecks">From the upgrade round: ' + esc(decks.join(", ")) + ' &middot; <a href="#" data-stround="1">change</a></div>' : "")
+    + (nWant && STORESRC !== "round" ? '<div class="stdecks">From your wants list: ' + nWant + ' card' + (nWant === 1 ? "" : "s") + '</div>' : "")
+    + storeGroups(rows).map(g => '<h3 class="stgroup' + (g.found ? " found" : "") + '">' + esc(g.title) + '<span>' + g.rows.length + '</span></h3>'
+      + '<div class="stgrid">' + g.rows.map(storeTile).join("") + '</div>').join("")
+    + '<div class="note">Tap a card when you have found it. &#9432; shows every printing with Cardmarket\'s trend price '
+    + '(Scryfall\'s, once a day) - not the shop\'s price and not the cheapest offer.</div>'
+    + '</div>' + storeSheetHtml() + storeZoomHtml();
+}
+
+function storeSheetHtml(){
+  if (!storeSheetKey) return "";
+  const r = storeRows().find(x => x.k === storeSheetKey);
+  if (!r) return "";
+  const got = STORECACHE.prints[normName(r.name)];
+  let body;
+  if (STOREPRINTS_BUSY.has(normName(r.name)) && !got) body = '<div class="msg">Looking up every printing…</div>';
+  else if (!got || got.error && !got.rows.length) body = '<div class="msg">Needs a connection: the printings of this card have not been looked up yet.</div>';
+  else if (!got.rows.length) body = '<div class="msg">Scryfall knows no paper printing of this card.</div>';
+  else {
+    const priced = got.rows.filter(x => x.eur != null);
+    const low = priced.length ? Math.min(...priced.map(x => x.eur)) : null;
+    const rows = got.rows.slice();
+    if (STORESORT === "cheap") rows.sort((a, b) => (a.eur == null ? 1e9 : a.eur) - (b.eur == null ? 1e9 : b.eur));
+    const cell = (v, t) => v == null ? "" : '<span class="stp"><i>' + t + '</i>' + money(v) + '</span>';
+    const want = r.print ? x => x.set === r.print.set && x.cn === r.print.cn : () => false;
+    body = '<div class="stpr">' + rows.map(x => '<div class="stprow' + (x.eur != null && x.eur === low ? " low" : "") + (want(x) ? " want" : "") + '">'
+      + (x.img ? '<img loading="lazy" alt="" data-imgerr="hide" src="' + esc(x.img) + '">' : '<span class="stnoimg"></span>')
+      + '<div><b>' + esc(x.setName) + '</b><span class="sub"> #' + esc(x.cn) + (x.when ? " &middot; " + esc(x.when.slice(0, 4)) : "") + '</span>'
+      + (want(x) ? ' <span class="stwant">wanted</span>' : "")
+      + (x.eur != null && x.eur === low ? ' <span class="stlow">cheapest</span>' : "")
+      + '<div class="stps">' + (cell(x.eur, "") || '<span class="sub">no price</span>') + cell(x.eurFoil, "foil ") + cell(x.eurEtched, "etched ")
+      + (x.cm ? ' <a href="' + esc(x.cm) + '" target="_blank" rel="noopener noreferrer">Cardmarket</a>' : "") + '</div></div></div>').join("")
+      + '</div>' + (got.stale ? '<div class="note">Prices from ' + esc(new Date(got.at).toLocaleDateString("da-DK")) + ' - no connection now.</div>' : "");
+  }
+  const step = '<span class="step"><button type="button" data-stfound="-1"' + (r.found ? "" : " disabled") + ' aria-label="One fewer found">&minus;</button>'
+    + '<b>' + r.found + ' of ' + r.left + ' found</b>'
+    + '<button type="button" data-stfound="1"' + (r.found >= r.left ? " disabled" : "") + ' aria-label="One more found">+</button></span>';
+  return '<div id="storesheet" role="dialog" aria-label="Printings of ' + esc(r.name) + '"><div class="stshead">'
+    + '<b>' + esc(r.name) + '</b><button type="button" class="stclose" data-stsheetclose="1" aria-label="Close">&#10005;</button></div>'
+    + '<div class="stsbar">' + step + '<span class="stseg"><button type="button" data-stsort="new" class="' + (STORESORT === "new" ? "on" : "") + '">Newest first</button>'
+    + '<button type="button" data-stsort="cheap" class="' + (STORESORT === "cheap" ? "on" : "") + '">Cheapest first</button></span></div>'
+    + body + '</div>';
+}
+
+function storeZoomHtml(){
+  if (!storeZoomKey) return "";
+  const r = storeRows().find(x => x.k === storeZoomKey);
+  if (!r) return "";
+  const src = r.big || "https://api.scryfall.com/cards/named?format=image&version=normal&exact=" + encodeURIComponent(r.name);
+  return '<div id="storezoom" data-stzoomclose="1" role="dialog" aria-label="' + esc(r.name) + '"><img alt="' + esc(r.name) + '" src="' + esc(src) + '"></div>';
+}
+
+function storeRender(){
+  const el = document.getElementById("storeview");
+  if (el && storeIsOpen){
+    const y = el.querySelector(".stbody") ? el.querySelector(".stbody").scrollTop : 0;
+    el.innerHTML = storeHtml();
+    const b = el.querySelector(".stbody");
+    if (b) b.scrollTop = y;
+  }
+  storeButton();
+}
+
+function storeOpen(src){
+  if (["round", "wants", "both"].includes(src)) STORESRC = src;
+  let el = document.getElementById("storeview");
+  if (!el){
+    el = document.createElement("div");
+    el.id = "storeview";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", "Store view");
+    document.body.appendChild(el);
+    el.addEventListener("click", storeClick);
+    el.addEventListener("keydown", e => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches(".sttile")){ e.preventDefault(); storeToggle(e.target.dataset.stk); storeRender(); }
+    });
+  }
+  storeIsOpen = true; STOREASK = false;
+  if (!STOREUNDO) STORENOTE = "";
+  el.hidden = false;
+  document.documentElement.classList.add("storeopen");
+  storeRender();
+  storeLookUp();
+}
+function storeClose(){
+  storeIsOpen = false; storeSheetKey = null; storeZoomKey = null;
+  const el = document.getElementById("storeview");
+  if (el){ el.hidden = true; el.innerHTML = ""; }
+  document.documentElement.classList.remove("storeopen");
+}
+
+function storeClick(e){
+  const t = e.target;
+  const hit = sel => t.closest(sel);
+  if (hit("[data-stzoomclose]")){ storeZoomKey = null; return storeRender(); }
+  if (hit("[data-stclose]")) return storeClose();
+  if (hit("[data-stsheetclose]")){ storeSheetKey = null; return storeRender(); }
+  let b;
+  if ((b = hit("[data-stzoom]"))){ storeZoomKey = b.dataset.stzoom; return storeRender(); }
+  if ((b = hit("[data-stinfo]"))){
+    storeSheetKey = b.dataset.stinfo;
+    storeRender();
+    const r = storeRows().find(x => x.k === storeSheetKey);
+    if (r) storePrints(r.name).then(() => storeRender());
+    return;
+  }
+  if ((b = hit("[data-stfound]"))){
+    const r = storeRows().find(x => x.k === storeSheetKey);
+    if (r) storeSetFound(r.k, r.found + (+b.dataset.stfound));
+    return storeRender();
+  }
+  if ((b = hit("[data-stsort]"))){ STORESORT = b.dataset.stsort; return storeRender(); }
+  if ((b = hit("[data-stgroup]"))){
+    STOREGROUP = b.dataset.stgroup;
+    try { localStorage.setItem(STOREGROUPKEY, STOREGROUP); } catch (err){}
+    return storeRender();
+  }
+  if ((b = hit("[data-stsrc]"))){
+    STORESRC = b.dataset.stsrc;
+    try { localStorage.setItem("mtgSetBrowser.storesrc.v1", STORESRC); } catch (err){}
+    return storeRender();
+  }
+  if (hit("[data-stready]")) return storeReady();
+  if (hit("[data-stclear]")){ storeClearFound(); return storeRender(); }
+  if ((b = hit("[data-stbuy]"))){
+    const v = b.dataset.stbuy;
+    if (v === "ask") STOREASK = true;
+    else if (v === "no") STOREASK = false;
+    else storeBought();
+    return storeRender();
+  }
+  if (hit("[data-stundo]")){ storeUndo(); return storeRender(); }
+  if (hit("[data-stround]")){
+    e.preventDefault();
+    storeClose();
+    const tab = document.querySelector('#tabs [data-tab="decks"]');
+    if (tab) tab.click();
+    setTimeout(() => { roundOpen = true; roundTab = "shop"; renderDecks(); }, 0);
+    return;
+  }
+  if ((b = hit(".sttile"))){ storeToggle(b.dataset.stk); return storeRender(); }
+}
+
+// the phone's header button: there while the round has something to get
+function storeButton(){
+  const b = document.getElementById("phstore");
+  if (!b) return;
+  const n = storeRows("both").length;
+  b.hidden = !n;
+  b.textContent = "Store";
+  b.title = n ? "The cards to get, as pictures to tick off in a shop (" + n + ")" : "";
+}
+
+function storeBoot(){
+  storeCacheLoad();
+  if (typeof fsDecksPayload === "function"){
+    const pay = fsDecksPayload;
+    fsDecksPayload = function(){ const p = pay.apply(this, arguments); p.roundFound = STOREFOUND; return p; };
+  }
+  if (typeof fsApplyDecks === "function"){
+    const app = fsApplyDecks;
+    fsApplyDecks = function(p){
+      const r = app.apply(this, arguments);
+      if (r && p && p.roundFound && typeof p.roundFound === "object"){
+        STOREFOUND = Object.assign({}, p.roundFound);
+        try { localStorage.setItem(STOREFOUNDKEY, JSON.stringify(STOREFOUND)); } catch (e){}
+        storeRender();
+      }
+      return r;
+    };
+  }
+  // "Store view" on the Shopping list; a click there must not reach the round's own handler
+  document.addEventListener("click", e => { if (e.target.closest("#rdstore")){ e.stopPropagation(); storeOpen("both"); } }, true);
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !storeIsOpen) return;
+    if (storeZoomKey) storeZoomKey = null; else if (storeSheetKey) storeSheetKey = null; else return storeClose();
+    storeRender();
+  });
+  const hdr = document.querySelector("header");
+  if (hdr && !document.getElementById("phstore")){
+    const b = document.createElement("button");
+    b.id = "phstore"; b.type = "button"; b.hidden = true;
+    hdr.insertBefore(b, document.getElementById("phcols") || document.getElementById("phdata") || document.getElementById("tourtab"));
+    b.addEventListener("click", () => storeOpen());
+  }
+  if (typeof renderDecks === "function"){
+    const rd = renderDecks;
+    window.renderDecks = function(){ const r = rd.apply(this, arguments); storeKeepPrices(); storeRender(); return r; };
+  }
+  storeButton();
+  const css = document.createElement("style");
+  css.textContent = `
+#phstore{display:none}
+html.phone #phstore:not([hidden]){display:inline-block;padding:8px 12px;font-size:13.5px;min-height:38px;border-color:var(--accent);color:var(--accent)}
+html.storeopen{overflow:hidden}
+#storeview{position:fixed;inset:0;z-index:900;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+#storeview[hidden]{display:none}
+#storeview .sthead{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+#storeview .sthead b{font-size:17px}
+#storeview .stcount{color:var(--ink2);font-size:13.5px}
+#storeview .stclose{min-width:38px;min-height:38px;padding:0;font-size:17px}
+#storeview .stbody{flex:1;overflow:auto;padding:12px 14px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#storeview .sttools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+#storeview .stseg{display:inline-flex}
+#storeview .stseg button{border-radius:0;margin:0}
+#storeview .stseg button:first-child{border-radius:7px 0 0 7px}
+#storeview .stseg button:last-child{border-radius:0 7px 7px 0}
+#storeview .stask{display:inline-flex;gap:6px;align-items:center;font-size:13.5px}
+#storeview .stnote{font-size:13px;color:var(--ink2);margin:4px 0 8px}
+#storeview .stdecks{font-size:12.5px;color:var(--ink3);margin:2px 0 6px}
+#storeview .stdecks a{color:var(--ink2)}
+#storeview h3.stgroup{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--ink2);margin:16px 0 8px;font-weight:500}
+#storeview h3.stgroup span{font-size:12px;letter-spacing:0;color:var(--ink3)}
+#storeview h3.stgroup.found{color:#8fd6a3}
+#storeview .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+html.phone #storeview .stgrid{grid-template-columns:repeat(var(--phcols,2),minmax(0,1fr));gap:8px}
+#storeview .sttile{cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:0}
+#storeview .stpic{position:relative;aspect-ratio:488/680;border-radius:4.75%/3.4%;overflow:hidden;background:var(--panel2);border:1px solid var(--line)}
+#storeview .stpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+#storeview .stnm{position:absolute;inset:auto 6px 40% 6px;text-align:center;font-size:12px;color:var(--ink2)}
+#storeview .sttile.found .stpic img,#storeview .sttile.found .stnm{opacity:.4}
+#storeview .stok{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:var(--good);color:#fff;font-size:26px;line-height:44px;text-align:center}
+#storeview .stqty{position:absolute;z-index:2;top:6px;left:6px;background:rgba(0,0,0,.78);color:#fff;font-size:12.5px;font-weight:600;padding:2px 7px;border-radius:10px}
+#storeview .stzoom{position:absolute;z-index:2;right:4px;bottom:4px;min-width:30px;min-height:30px;padding:0;font-size:14px;border-radius:50%;background:rgba(0,0,0,.6);border-color:transparent}
+#storeview .stline{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:12.5px}
+#storeview .stname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+#storeview .stprice{white-space:nowrap}
+#storeview .stinfo{min-width:30px;min-height:30px;padding:0;font-size:16px;line-height:1}
+#storeview .note{margin-top:18px}
+#storesheet{position:fixed;z-index:910;left:0;right:0;bottom:0;max-height:82vh;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom)}
+@media (min-width:821px){#storesheet{left:auto;right:20px;bottom:20px;width:480px;border-radius:12px;border:1px solid var(--line)}}
+#storesheet .stshead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+#storesheet .stsbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 14px}
+#storesheet .step{display:inline-flex;gap:6px;align-items:center;font-size:13.5px}
+#storesheet .stpr{overflow:auto;padding:0 14px 12px}
+#storesheet .msg{margin:12px 14px}
+#storesheet .stprow{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+#storesheet .stprow img,#storesheet .stnoimg{width:58px;aspect-ratio:488/680;border-radius:3px;flex:none;background:var(--panel2)}
+#storesheet .stprow.low{background:rgba(74,157,95,.12)}
+#storesheet .stprow.want{outline:2px solid var(--accent);outline-offset:-2px}
+#storesheet .stwant{font-size:11.5px;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:0 6px}
+#storeview .stset{position:absolute;z-index:2;left:4px;right:40px;bottom:6px;font-size:11px;background:rgba(0,0,0,.72);color:#fff;border-radius:6px;padding:1px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#storesheet .stlow{font-size:11.5px;color:#8fd6a3;border:1px solid #4a9d5f;border-radius:8px;padding:0 6px}
+#storesheet .stps{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:3px}
+#storesheet .stp i{font-style:normal;color:var(--ink3)}
+#storesheet .stps a{color:var(--ink2)}
+#storesheet .note{padding:0 14px 10px}
+#storezoom{position:fixed;inset:0;z-index:920;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:16px}
+#storezoom img{max-width:100%;max-height:100%;border-radius:4.75%/3.4%}
+`;
+  document.head.appendChild(css);
+}
+
 /* ==== js/core/boot.js ==== */
 loadDecks();
 loadRoundGot();
@@ -17647,6 +18579,7 @@ fsBoot();
 // the phone page keeps its collection in IndexedDB (webstore.js); Getting started waits for it
 const webReady = webBoot();
 phoneBoot();
+manaBoot();               // the colour buttons get their mana symbols (mana.js)
 
 // The commander cache lives in the data folder, so it can only be read
 // once fsBoot has settled. edhBoot hangs off that rather than racing it.
@@ -17678,6 +18611,8 @@ upBoot();
 bstBoot();
 stpBoot();
 brBoot();
+wantsBoot();
+storeBoot();
 
 // Pull the set list in the background so release dates appear and the
 // "every paper set" scope is ready before it's asked for.
