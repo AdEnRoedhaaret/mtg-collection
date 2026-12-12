@@ -6,7 +6,7 @@
 <!-- What this page may run and reach (dev/README.md, "What the page may load"). The one script is
      named by its hash, which build.js works out: nothing else runs, not even a handler written
      into the page by a fault. Requests go to the hosts listed here and to no other. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2j8YB+NZqJE1u4SipM0yf6Lc9h0nJRye5x61wVlEHrw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://*.scryfall.io https://api.scryfall.com; connect-src https://api.scryfall.com https://data.scryfall.io https://json.edhrec.com https://adenroedhaaret.github.io; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cRob+vA+ZYjhe3rnB+jkztXLlWvWLtv9gEqB+Fd1Fow='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://*.scryfall.io https://api.scryfall.com; connect-src https://api.scryfall.com https://data.scryfall.io https://json.edhrec.com https://adenroedhaaret.github.io; base-uri 'none'; form-action 'none'">
 <title>MTG Collection</title>
 <style>
 :root{
@@ -14369,6 +14369,11 @@ function upPlan(d, i){
     const same = k => kind(k) && kind(k) === kind(p.in);
     const g = [["Your plan cuts", []], [`${kind(p.in) || "Same type"}, not in the average deck`, []], [`${kind(p.in) || "Same type"}, in the average deck`, []], ["Other types", []]];
     for (const k of cand) g[plan && !plan[k] ? 0 : same(k) ? (avg.has(k) || isBasic(k) ? 2 : 1) : 3][1].push(k);
+    // Every card the average deck leaves out, whatever its type (12 Dec, the author: "there should be a
+    // category ... 'not in the average deck' so that i can choose that even if it is not of the same
+    // type"). An extra group, before "Other types": the groups above keep their cards, so a card can
+    // stand in two of them.
+    g.splice(3, 0, ["Any type, not in the average deck", cand.filter(k => !avg.has(k) && !isBasic(k))]);
     return g.filter(x => x[1].length);
   };
   const name = k => avg.get(k) || (row[k] && row[k].n) || dispName(k);
