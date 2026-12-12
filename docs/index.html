@@ -6,7 +6,7 @@
 <!-- What this page may run and reach (dev/README.md, "What the page may load"). The one script is
      named by its hash, which build.js works out: nothing else runs, not even a handler written
      into the page by a fault. Requests go to the hosts listed here and to no other. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5adxwPOX9OCidlY6Wc2QbcWVaA+sF4qAKGXalq6sUmI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://*.scryfall.io https://api.scryfall.com; connect-src https://api.scryfall.com https://data.scryfall.io https://json.edhrec.com https://adenroedhaaret.github.io; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2j8YB+NZqJE1u4SipM0yf6Lc9h0nJRye5x61wVlEHrw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://*.scryfall.io https://api.scryfall.com; connect-src https://api.scryfall.com https://data.scryfall.io https://json.edhrec.com https://adenroedhaaret.github.io; base-uri 'none'; form-action 'none'">
 <title>MTG Collection</title>
 <style>
 :root{
@@ -7574,7 +7574,13 @@ if (window.mtgDesktop){
    commanders for cards nobody at his table plays.
 
    Their CDN answers unknown paths with 403 rather than 404, so a wrong slug is
-   indistinguishable from a commander with no data. Both are simply "skip".
+   indistinguishable from a commander EDHREC has no page for (a Background, say).
+   A commander it knows but nobody has played at the chosen bracket is different:
+   200 with an EMPTY deck.cards (checked 12 Dec 2026, Ayesha Tanaka at cEDH). The
+   two are kept apart (12 Dec, the author: "i just want to make sure my deck
+   recommendations are up to date as new sets come out"): `few` is mostly new
+   cards whose decks have not been uploaded yet, so it is asked again after 7
+   days; `miss` (403) after 21.
 
    The cache is a THIRD folder file, deliberately not folded into
    mtg-collection.json: it is public reference data rather than his, it changes
@@ -7588,7 +7594,7 @@ const EDH_FILE = "mtg-edhrec.json";
    Bracket 3 is still where it starts.
    In the file, `cmd` and `miss` are bracket 3 as they always were - an older build, or the Claude
    app, reads the file exactly as before - and the other brackets, once fetched, sit beside them in
-   `alt` ({core: {cmd, miss}, optimized: {cmd, miss}}). In memory EDH.cmd / EDH.miss are always the
+   `alt` ({core: {cmd, miss, few}, optimized: {cmd, miss, few}}). In memory EDH.cmd / EDH.miss / EDH.few are always the
    CHOSEN bracket's (edhUse swaps them), so everything that scores against EDH.cmd follows the
    dropdown without knowing about it. A bracket nobody has fetched is simply empty: Easy builds
    offers to build it (one request per commander, as for bracket 3), Suggestions fetches the one
@@ -7602,10 +7608,10 @@ const edhBracketNum = () => EDH_PICK[EDH_BRACKET];
 function edhUse(name){
   if (!EDH || !EDH_PICK[name] || EDH.cur === name) return;
   EDH.alt = EDH.alt || {};
-  EDH.alt[EDH.cur || "upgraded"] = {cmd: EDH.cmd, miss: EDH.miss};
-  const t = EDH.alt[name] || {cmd: {}, miss: {}};
+  EDH.alt[EDH.cur || "upgraded"] = {cmd: EDH.cmd, miss: EDH.miss, few: EDH.few || {}};
+  const t = EDH.alt[name] || {cmd: {}, miss: {}, few: {}};
   delete EDH.alt[name];
-  EDH.cmd = t.cmd || {}; EDH.miss = t.miss || {};
+  EDH.cmd = t.cmd || {}; EDH.miss = t.miss || {}; EDH.few = t.few || {};
   EDH.cur = name;
 }
 function edhSetBracket(name){
@@ -7628,23 +7634,26 @@ const EDH_BRACKETS = {1: "exhibition", 2: "core", 3: "upgraded",
 const EDH_HOST = "https://json.edhrec.com/pages/average-decks/";
 const EDH_STALE_DAYS = 30;               // average decks are slow-moving aggregates
 const EDH_RETRY_MISS_DAYS = 21;          // don't re-ask for a 403 every session
+const EDH_RETRY_FEW_DAYS = 7;            // an empty list is mostly a new card: its decks come within weeks
+const EDH_FRESH_DAYS = 7;                // Suggestions asks again for its one commander when the copy is older
 
-let EDH = null;          // {names:[], cmd:{slug:entry}, miss:{slug:day}}
+let EDH = null;          // {names:[], cmd:{slug:entry}, miss:{slug:day}, few:{slug:day}}
 let edhSyncing = false;
 let edhStop = false;
-let edhProgress = {done: 0, total: 0, added: 0, missed: 0, note: ""};
+let edhProgress = {done: 0, total: 0, added: 0, few: 0, gone: 0, missed: 0, note: ""};
 
 /* EDHREC's slug. Verified against 22 commanders including the awkward shapes:
    DFC names use the front face only ("Birgi, God of Storytelling // Harnfel..."
    -> birgi-god-of-storytelling), hyphens survive as hyphens (niv-mizzet-parun),
    and apostrophes vanish rather than becoming separators
-   ("Atraxa, Praetors' Voice" -> atraxa-praetors-voice). */
+   ("Atraxa, Praetors' Voice" -> atraxa-praetors-voice). The colon in
+   "Ratonhnhaké꞉ton" is U+A789, not ":", and vanishes too (ratonhnhaketon, 12 Dec). */
 function edhSlug(name){
   return String(name || "")
     .normalize("NFD").replace(/[̀-ͯ]/g, "")
     .split(" // ")[0]
     .toLowerCase()
-    .replace(/['’.,!?:"]/g, "")
+    .replace(/['‘’.,!?:꞉"“”]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
@@ -7653,7 +7662,7 @@ function edhSlug(name){
    kept in the file rather than refetched because resolving which card in a brew
    IS the commander needs it, and that has to work before any sync has run. */
 const edhEmpty = () => ({kind: "mtg-edhrec", v: 1, bracket: "upgraded", cur: "upgraded", alt: {},
-                         savedAt: null, names: [], cmd: {}, miss: {}, roster: {}});
+                         savedAt: null, names: [], cmd: {}, miss: {}, few: {}, roster: {}});
 
 /* --- the file --- */
 
@@ -7672,9 +7681,15 @@ async function edhLoad(){
       // A file built against a different bracket is not wrong, it is answering a
       // different question. Start over rather than mixing two brackets silently.
       if (j.bracket !== "upgraded") return false;
+      // A file from before 12 Dec kept no reason for a miss. Count them all as `few`, so
+      // each is asked again within a week and filed under its real reason then.
+      const why = b => b.few ? b : {cmd: b.cmd || {}, miss: {}, few: Object.assign({}, b.miss || {})};
+      const alt = {};
+      for (const [k, b] of Object.entries(j.alt || {})) if (b) alt[k] = why(b);
+      const up = why({cmd: j.cmd, miss: j.miss, few: j.few});
       EDH = {kind: j.kind, v: j.v || 1, bracket: j.bracket, savedAt: j.savedAt,
-             names: j.names, cmd: j.cmd || {}, miss: j.miss || {},
-             roster: j.roster || {}, cur: "upgraded", alt: j.alt || {}};
+             names: j.names, cmd: up.cmd || {}, miss: up.miss || {}, few: up.few || {},
+             roster: j.roster || {}, cur: "upgraded", alt};
       edhUse(EDH_BRACKET);                       // the bracket he last chose
       return true;
     }
@@ -7699,11 +7714,11 @@ async function edhSave(){
     const fh = await fsDir.getFileHandle(EDH_FILE, {create: true});
     const w = await fh.createWritable();
     // on disk: cmd/miss are bracket 3 whatever is on screen, the other brackets in alt
-    const all = Object.assign({}, EDH.alt || {}, {[EDH.cur || "upgraded"]: {cmd: EDH.cmd, miss: EDH.miss}});
-    const up = all.upgraded || {cmd: {}, miss: {}};
+    const all = Object.assign({}, EDH.alt || {}, {[EDH.cur || "upgraded"]: {cmd: EDH.cmd, miss: EDH.miss, few: EDH.few || {}}});
+    const up = all.upgraded || {cmd: {}, miss: {}, few: {}};
     delete all.upgraded;
     await w.write(JSON.stringify({kind: EDH.kind, v: EDH.v, bracket: "upgraded", savedAt: EDH.savedAt,
-      names: EDH.names, cmd: up.cmd, miss: up.miss, roster: EDH.roster, alt: all}));
+      names: EDH.names, cmd: up.cmd, miss: up.miss, few: up.few || {}, roster: EDH.roster, alt: all}));
     await w.close();
     return true;
   } catch (e){
@@ -7735,25 +7750,29 @@ function edhIndexOf(name){
 const edhToday = () => Math.floor(Date.now() / 864e5);
 const edhStale = e => !e || !e.d || (edhToday() - e.d) > EDH_STALE_DAYS;
 
-/* One commander, one request. Returns "ok" | "miss" | "fail" — the caller treats
-   miss (403: bad slug, or a commander with too few decks to average) as final
-   for a while, and fail (network) as worth another go later. */
+/* One commander, one request. Returns "ok" | "few" | "gone" | "fail":
+   few  — EDHREC knows the commander but has no deck of it at this bracket yet
+          (an empty list): asked again after EDH_RETRY_FEW_DAYS;
+   gone — 403 (no such page: a Background, a wrong slug) or a list for another
+          bracket: asked again after EDH_RETRY_MISS_DAYS;
+   fail — network: worth another go later.
+   The caller keeps the books (EDH.few / EDH.miss). */
 async function edhFetchOne(slug){
   let r;
   try { r = await fetch(EDH_HOST + slug + "/" + EDH_BRACKET + ".json"); }
   catch (e){ return "fail"; }
-  if (r.status === 403 || r.status === 404) return "miss";
+  if (r.status === 403 || r.status === 404) return "gone";
   if (!r.ok) return "fail";
   let j;
   try { j = await r.json(); } catch (e){ return "fail"; }
 
   const cards = j && j.deck && j.deck.cards;
-  if (!cards) return "miss";
+  if (!cards) return "few";
 
   // header echoes the bracket back; if it doesn't match, we were served
   // something other than what we asked for and should not file it as bracket 3
   const head = String(j.header || "");
-  if (head && !new RegExp("-\\s*" + EDH_BRACKET + "\\s*$", "i").test(head)) return "miss";
+  if (head && !new RegExp("-\\s*" + EDH_BRACKET + "\\s*$", "i").test(head)) return "gone";
 
   const idx = [], qty = [];
   for (const type in cards)
@@ -7761,7 +7780,7 @@ async function edhFetchOne(slug){
       idx.push(edhIndexOf(pair[0]));
       qty.push(pair[1] || 1);
     }
-  if (!idx.length) return "miss";
+  if (!idx.length) return "few";
 
   const prev = EDH.cmd[slug] || {};
   EDH.cmd[slug] = {
@@ -7774,17 +7793,23 @@ async function edhFetchOne(slug){
     d: edhToday()
   };
   delete EDH.miss[slug];
+  if (EDH.few) delete EDH.few[slug];
   return "ok";
 }
 
 /* --- the commander list --- */
 /* json.edhrec.com has no index (403 on every shape tried), so the roster comes
-   from Scryfall, which the app already talks to and which is CORS-friendly. */
+   from Scryfall, which the app already talks to and which is CORS-friendly.
+   Backgrounds are left out (12 Dec): Scryfall's is:commander includes them, but
+   EDHREC has no average deck for a Background alone (403), so the 29 of them
+   came back "without data" on every run. `out.complete` says the list reached
+   its last page, which is what lets edhSync replace the roster and prune. */
 async function edhCommanderList(note){
   const out = [];
   let url = "https://api.scryfall.com/cards/search?q="
-          + encodeURIComponent("is:commander legal:commander")
+          + encodeURIComponent("is:commander legal:commander -t:background")
           + "&unique=cards&order=edhrec";
+  out.complete = false;
   for (let page = 0; page < 40 && url; page++){
     if (edhStop) break;
     if (note) note("Listing commanders… " + out.length);
@@ -7797,6 +7822,7 @@ async function edhCommanderList(note){
     for (const c of j.data || [])
       out.push({name: c.name, ci: (c.color_identity || []).join(""), id: c.id});
     url = j.has_more ? j.next_page : null;
+    if (!url) out.complete = true;
     await edhWait(120);
   }
   return out;
@@ -7813,7 +7839,7 @@ async function edhSync(opts){
   opts = opts || {};
   if (edhSyncing) return;
   edhSyncing = true; edhStop = false;
-  edhProgress = {done: 0, total: 0, added: 0, missed: 0, note: "Starting…"};
+  edhProgress = {done: 0, total: 0, added: 0, few: 0, gone: 0, missed: 0, note: "Starting…"};
   const tick = () => { if (typeof edhRenderProgress === "function") edhRenderProgress(); };
   const note = m => { edhProgress.note = m; tick(); };
 
@@ -7822,6 +7848,15 @@ async function edhSync(opts){
     const list = await edhCommanderList(note);
     if (!list.length){ note("Couldn't reach Scryfall for the commander list."); return; }
 
+    EDH.few = EDH.few || {};
+    // A full list is the truth: names that left it (Backgrounds, an old slug) go from the
+    // roster, and their misses with them. A list cut short only adds.
+    if (list.complete){
+      EDH.roster = {};
+      const keep = new Set(list.map(c => edhSlug(c.name)));
+      for (const book of [EDH.miss, EDH.few])
+        for (const s of Object.keys(book)) if (!keep.has(s)) delete book[s];
+    }
     EDH.roster = EDH.roster || {};
     for (const c of list) EDH.roster[normName(c.name)] = edhSlug(c.name);
 
@@ -7835,8 +7870,9 @@ async function edhSync(opts){
     const todo = list.filter(c => {
       const s = edhSlug(c.name);
       if (opts.only && !opts.only(c, s)) return false;
-      const missedOn = EDH.miss[s];
+      const missedOn = EDH.miss[s], fewOn = EDH.few[s];
       if (missedOn && (today - missedOn) < EDH_RETRY_MISS_DAYS) return false;
+      if (fewOn && (today - fewOn) < EDH_RETRY_FEW_DAYS) return false;
       return edhStale(EDH.cmd[s]);
     });
 
@@ -7853,9 +7889,11 @@ async function edhSync(opts){
         const e = EDH.cmd[s];
         if (e){ e.n = c.name; e.ci = c.ci; e.id = c.id; }
         delay = Math.max(220, delay - 20);
-      } else if (res === "miss"){
+      } else if (res === "few" || res === "gone"){
         edhProgress.missed++;
-        EDH.miss[s] = today;
+        edhProgress[res]++;
+        if (res === "few"){ EDH.few[s] = today; delete EDH.miss[s]; }
+        else { EDH.miss[s] = today; delete EDH.few[s]; }
       } else {
         // network trouble: slow down and put it back for next time
         delay = Math.min(4000, delay * 2);
@@ -7867,7 +7905,7 @@ async function edhSync(opts){
       await edhWait(delay);
     }
     await edhSave();
-    note(`Done — ${edhProgress.added} commanders, ${edhProgress.missed} with no bracket-${edhBracketNum()} data.`);
+    note(`Done — ${edhProgress.added} commanders added · ${edhProgress.few} new or rarely played at bracket ${edhBracketNum()} (asked again in ${EDH_RETRY_FEW_DAYS} days) · ${edhProgress.gone} not on EDHREC.`);
   } finally {
     edhSyncing = false;
     edhAll = null;              // scores are stale the moment the cache changes
@@ -8237,7 +8275,7 @@ function edhPanelHtml(){
           edhSyncing ? "Building…" : (ready ? "Refresh" : "Build the list")}</button>
         ${edhSyncing ? '<button data-edhstop="1" style="margin-left:6px">Stop</button>' : ""}
         <div id="edhprog" class="note" style="margin-top:5px"></div></div>
-    </div>`);
+    </div>${ready ? edhMissLine() : ""}`);
 
   if (!ready)
     return head + `<div class="note" style="padding:18px">
@@ -8495,13 +8533,26 @@ function edhAfterRender(){
   }
 }
 
+/* What the cache holds no list for, and why - kept on screen between builds (12 Dec), so
+   "without data" never again reads as one unexplained number. */
+function edhMissLine(){
+  const few = Object.keys((EDH && EDH.few) || {}).length, gone = Object.keys((EDH && EDH.miss) || {}).length;
+  if (!few && !gone) return "";
+  const n = (k, one, many) => `${k.toLocaleString()} ${k === 1 ? one : many}`;
+  return `<div id="edhmiss" class="note" style="margin:8px 0 0">${few ? `${n(few, "commander is", "commanders are")} new or rarely played at bracket ${edhBracketNum()}, so EDHREC
+    has no average deck for ${few === 1 ? "it" : "them"} yet; the app asks again after ${EDH_RETRY_FEW_DAYS} days.` : ""}${
+    gone ? ` ${n(gone, "is", "are")} not on EDHREC (asked again after ${EDH_RETRY_MISS_DAYS} days).` : ""}</div>`;
+}
+
 function edhRenderProgress(){
   const el = document.getElementById("edhprog");
   if (!el) return;
   const p = edhProgress;
+  // the two kinds of "no data" said apart (12 Dec): new or rarely played at this bracket
+  // (an empty list from EDHREC, asked again in a week) and not on EDHREC at all (403)
   el.textContent = edhSyncing
     ? (p.total ? `${p.done} of ${p.total} · ${p.added} added${
-        p.missed ? ` · ${p.missed} without data` : ""}` : p.note)
+        p.few ? ` · ${p.few} new or rarely played` : ""}${p.gone ? ` · ${p.gone} not on EDHREC` : ""}` : p.note)
     : (p.note || "");
 }
 
@@ -14180,6 +14231,26 @@ const upLastFor = (d, i) => upLast && upLast.i === i && upLast.deck === d ? upLa
    is dropped once its swap is made; a card chosen for one row is not offered on another. */
 const UPPICK = {};                       // "deck index|card going in" -> card to take out
 let upPickFor = null;                    // the row whose list is open
+/* Suggestions asks EDHREC again for its one commander when the saved list is more than
+   EDH_FRESH_DAYS old (12 Dec: his Doran deck cut Yavimaya, Cradle of Growth "not in the
+   average deck" - the copy was 26 days old and EDHREC's list had it by then). One request,
+   in the background, once per commander and bracket per session; a new list redraws the
+   tab, a failure leaves the old one. */
+let upRefreshed = new Set();
+function upMaybeRefresh(slug){
+  const e = EDH && EDH.cmd && EDH.cmd[slug], key = EDH_BRACKET + "|" + slug;
+  if (!e || typeof e.d !== "number" || edhToday() - e.d <= EDH_FRESH_DAYS) return;
+  if (edhSyncing || upRefreshed.has(key)) return;
+  upRefreshed.add(key);
+  setTimeout(async () => {
+    const res = await edhFetchOne(slug);
+    if (res !== "ok") return;
+    edhSaveSoon();
+    if (typeof edhAll !== "undefined") edhAll = null;          // Easy builds' scores used the old list
+    if (upOpen) renderDecks();
+  }, 0);
+}
+const upDay = d => new Date(d * 864e5).toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "UTC"});
 
 // A list with one card added and/or one removed: {cards, list, total}.
 function upApply(base, inK, outK, line){
@@ -14302,7 +14373,7 @@ function upPlan(d, i){
   };
   const name = k => avg.get(k) || (row[k] && row[k].n) || dispName(k);
   return {slug, cmd: cmd.name, pairs, ownPairs, ins, outs, planCuts, rank, row, name, kind, avg, options,
-    untyped: [...new Set([...ins, ...own, ...outs, ...planCuts])].filter(k => !kind(k)), decks: e.k || 0};
+    untyped: [...new Set([...ins, ...own, ...outs, ...planCuts])].filter(k => !kind(k)), decks: e.k || 0, day: e.d};
 }
 
 // card types for the cards in play, one lookup
@@ -14325,6 +14396,7 @@ function upHtml(d, i){
     return `<div id="dkup"><b>Suggestions</b> <span class="sub">need EDHREC's average deck for ${esc(P.cmd)} at</span> ${edhBracketSelect()}<span class="sub">, which isn't in your data yet.</span>
       <button id="dkupfetch" data-slug="${esc(P.slug)}" style="margin-left:8px">Fetch it</button>
       <span class="sub" id="dkupnote">${esc(upNote)}</span></div>`;
+  upMaybeRefresh(P.slug);
   // types: the card reference file answers without asking anyone; Scryfall only for what it doesn't know
   if (typeof BRFACTS !== "undefined" && BRFACTS === null && typeof brLoad === "function" && !brBusy) setTimeout(brLoad, 0);
   else if (P.untyped.length && !upBusy && !upFailed) setTimeout(() => upLearnTypes(P.untyped, P), 0);
@@ -14360,7 +14432,8 @@ function upHtml(d, i){
   return `<div id="dkup">
     <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px"><b>Suggestions from what you own</b>
       <span class="sub" id="dkupcount">${P.pairs.length} card${P.pairs.length === 1 ? "" : "s"} you have free that EDHREC's average bracket-${edhBracketNum()} ${esc(P.cmd)} deck plays${
-        P.decks ? ` (${P.decks.toLocaleString()} decks)` : ""}${nPlan ? ` &middot; ${nPlan} already in this deck's plan` : ""}</span>
+        P.decks ? ` (${P.decks.toLocaleString()} decks)` : ""}${typeof P.day === "number" ? ` &middot; EDHREC's list from ${upDay(P.day)}` : ""}${
+        nPlan ? ` &middot; ${nPlan} already in this deck's plan` : ""}</span>
       <span style="flex:1"></span>${edhBracketSelect()}</div>
     ${upLastFor(d, i) ? `<div id="dkupdone" style="margin:0 0 8px;color:#8dffdc;font-size:13px">${esc(upLast.say || "Swapped: " + upLast.text + ".")}
       <button id="dkupundo" style="margin-left:8px;padding:3px 10px;font-size:12px">Undo</button></div>` : ""}
@@ -14422,7 +14495,8 @@ function upBoot(){
     e.target.disabled = true;
     upNote = "Asking EDHREC…";
     const res = await edhFetchOne(e.target.dataset.slug);
-    upNote = res === "ok" ? "" : res === "miss" ? `EDHREC has no bracket-${edhBracketNum()} average deck for this commander.` : "Couldn't reach EDHREC.";
+    upNote = res === "ok" ? "" : res === "few" ? `EDHREC has no bracket-${edhBracketNum()} average deck for this commander yet: too few decks at that bracket.`
+      : res === "gone" ? `EDHREC has no bracket-${edhBracketNum()} average deck for this commander.` : "Couldn't reach EDHREC.";
     if (res === "ok") edhSaveSoon();
     renderDecks();
   });
