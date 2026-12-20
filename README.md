@@ -2,15 +2,20 @@
 
 A free program that keeps track of a Magic: The Gathering collection and Commander decks: what you own, what it is worth, where each card is filed, and which decks you can build.
 
-There are three ways to use it:
+There are four versions. Pick the one for your device:
 
-- **On a PC:** the Windows program. You keep and change your collection there.
-- **On a Mac:** the same program for macOS.
-- **On a phone:** a web page that shows the collection you saved on the PC or Mac.
+| Version | For | What to get |
+|---|---|---|
+| **Windows** | a Windows PC (64-bit) | `MTG-Collection-x.y.z-Windows-installer.exe` from [the latest release](../../releases/latest) |
+| **Mac, Apple chip** | a Mac with M1 or newer | `MTG-Collection-x.y.z-Mac-Apple-chip.dmg` from [the latest release](../../releases/latest) |
+| **Mac, Intel** | an older Mac with an Intel chip | `MTG-Collection-x.y.z-Mac-Intel.dmg` from [the latest release](../../releases/latest) |
+| **Phone (web page)** | an iPhone or Android phone | nothing to download: open https://adenroedhaaret.github.io/mtg-collection/ |
 
-## On a PC: download the program
+`x.y.z` is the version number, for example 1.4.8. You keep and change your collection in the Windows or Mac program. The phone version shows the collection you saved there.
 
-Open [the latest release](../../releases/latest) and download `MTG-Collection-Setup-x.y.z.exe`.
+## Windows: download the program
+
+Open [the latest release](../../releases/latest) and download `MTG-Collection-x.y.z-Windows-installer.exe`.
 
 - Windows, 64-bit.
 - The installer is not signed. Windows shows "Windows protected your PC": click **More info**, then **Run anyway**. Only run an installer that you downloaded from this page.
@@ -18,12 +23,12 @@ Open [the latest release](../../releases/latest) and download `MTG-Collection-Se
 
 The program tells you when a newer version is published here. It never downloads or installs anything by itself: you open this page and run the installer, as the first time.
 
-## On a Mac: download the program
+## Mac (Apple chip / Intel): download the program
 
 Open [the latest release](../../releases/latest) and download the file for your Mac:
 
-- `MTG-Collection-x.y.z-arm64.dmg` for a Mac with an Apple chip (M1 and newer).
-- `MTG-Collection-x.y.z-x64.dmg` for a Mac with an Intel chip.
+- `MTG-Collection-x.y.z-Mac-Apple-chip.dmg` for a Mac with an Apple chip (M1 and newer).
+- `MTG-Collection-x.y.z-Mac-Intel.dmg` for a Mac with an Intel chip.
 
 Not sure which chip? Open the Apple menu, then **About This Mac**: it says "Chip: Apple M…" or "Processor: Intel…".
 
@@ -36,7 +41,7 @@ A newer version: download the new .dmg and drag the program into Applications ag
 
 Your cards and decks can be in the same OneDrive folder as on a PC. Do not have the program open on two computers at the same time: both write the same files, and OneDrive then keeps one and makes a conflict copy of the other.
 
-## On a phone: open the web page
+## Phone (web page)
 
 Open **https://adenroedhaaret.github.io/mtg-collection/** in the phone's browser.
 
