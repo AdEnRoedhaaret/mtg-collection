@@ -2,10 +2,11 @@
 
 A free program that keeps track of a Magic: The Gathering collection and Commander decks: what you own, what it is worth, where each card is filed, and which decks you can build.
 
-There are two ways to use it:
+There are three ways to use it:
 
 - **On a PC:** the Windows program. You keep and change your collection there.
-- **On a phone:** a web page that shows the collection you saved on the PC.
+- **On a Mac:** the same program for macOS.
+- **On a phone:** a web page that shows the collection you saved on the PC or Mac.
 
 ## On a PC: download the program
 
@@ -17,11 +18,29 @@ Open [the latest release](../../releases/latest) and download `MTG-Collection-Se
 
 The program tells you when a newer version is published here. It never downloads or installs anything by itself: you open this page and run the installer, as the first time.
 
+## On a Mac: download the program
+
+Open [the latest release](../../releases/latest) and download the file for your Mac:
+
+- `MTG-Collection-x.y.z-arm64.dmg` for a Mac with an Apple chip (M1 and newer).
+- `MTG-Collection-x.y.z-x64.dmg` for a Mac with an Intel chip.
+
+Not sure which chip? Open the Apple menu, then **About This Mac**: it says "Chip: Apple M…" or "Processor: Intel…".
+
+1. Open the .dmg file and drag **MTG Collection** into **Applications**.
+2. Apple has not checked the program, so the Mac refuses to open it the first time. Open **System Settings**, then **Privacy & Security**, and click **Open Anyway**. Only do this for a file that you downloaded from this page.
+
+The release text lists the SHA-256 of each file, so you can check that the download is complete.
+
+A newer version: download the new .dmg and drag the program into Applications again. Your cards and decks stay in their folder.
+
+Your cards and decks can be in the same OneDrive folder as on a PC. Do not have the program open on two computers at the same time: both write the same files, and OneDrive then keeps one and makes a conflict copy of the other.
+
 ## On a phone: open the web page
 
 Open **https://adenroedhaaret.github.io/mtg-collection/** in the phone's browser.
 
-1. On the PC, click **Save backup file**. Put that file where the phone can reach it: OneDrive, iCloud Drive, Google Drive, or a mail to yourself.
+1. On the PC or Mac, click **Save backup file**. Put that file where the phone can reach it: OneDrive, iCloud Drive, Google Drive, or a mail to yourself.
 2. On the phone, tap **Backup**, then **Open backup file…**, and pick that file.
 3. On an iPhone, tap **Share**, then **Add to Home Screen**. The page then opens like an app, and Safari keeps its data.
 
@@ -31,7 +50,7 @@ The web page is always the newest version.
 
 ## Your data
 
-Your collection and your decks stay on your own devices: as files on the PC, and in the browser's storage on the phone. Nothing is uploaded.
+Your collection and your decks stay on your own devices: as files on the PC or Mac, and in the browser's storage on the phone. Nothing is uploaded.
 
 The program and the web page contact these services, and no others:
 
